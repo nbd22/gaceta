@@ -1,4 +1,5 @@
 feedparser==6.0.11
+# Edición de La Gaceta — se ejecuta en GitHub Actions
 requests>=2.32
 beautifulsoup4>=4.12
 lxml>=5.2
