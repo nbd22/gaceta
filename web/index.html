@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1D1A16">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="iconos/icono-192.png">
@@ -51,7 +51,12 @@
 }
 :root[data-fotos="color"]{--foto-filtro:none}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--papel);color:var(--tinta)}
+html,body{background:var(--papel);color:var(--tinta);overflow-x:hidden;max-width:100%}
+/* Como una app: sin zoom, sin doble toque, sin arrastrar la página hacia los lados */
+html{touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cuerpo,.columna,.ent-grande,.claves{-webkit-user-select:text;user-select:text}
+.carrusel{touch-action:pan-x pan-y}
 body{font-family:var(--serif);font-size:17px;line-height:1.5;-webkit-tap-highlight-color:transparent;
   overscroll-behavior-y:contain;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 /* grano de papel */
@@ -617,8 +622,9 @@ function pagAjustes(){
   <div class="ajuste"><div><b>Abrir en modo rápido</b><small>Entradilla y tres frases clave. Siempre puedes pasar a la noticia completa.</small></div>${interruptor("rapido", ajustes.rapido)}</div>
   <div class="ajuste"><div><b>Avisos de última hora</b><small>La app mira cada 30 minutos si ha saltado algo gordo, y si cambia una ley que sigues.</small></div>${interruptor("avisos", ajustes.avisos)}</div>
   <div class="ajuste"><div><b>Fotos en color</b><small>Por defecto se imprimen en blanco y negro.</small></div>${interruptor("fotos", ajustes.fotos === "color")}</div>
-  <div class="ajuste"><div><b>Tema</b><small>${ajustes.tema === "auto" ? "Igual que el móvil" : ajustes.tema === "noche" ? "Edición nocturna" : "Papel de día"}</small></div>
-    <button class="sigo" data-tema style="padding:5px 10px">Cambiar</button></div>
+  <div class="ajuste" style="display:block"><b>Tema</b><small>Colores de la app</small>
+    <div class="filtros" role="group" aria-label="Tema">${[["auto","Como el móvil"],["dia","Día"],["noche","Noche"]].map(([v,t]) =>
+      `<button data-tema="${v}" aria-pressed="${ajustes.tema===v}">${t}</button>`).join("")}</div></div>
   <div class="rotulo"><h2>Secciones</h2></div>
   ${SECCIONES.filter(s => s[0] !== "portada").map(([id,nom]) => `<div class="ajuste"><div><b>${nom}</b></div>${interruptor("sec:"+id, !ajustes.ocultas.includes(id))}</div>`).join("")}
   <div class="rotulo"><h2>Dirección de datos</h2></div>
@@ -664,7 +670,8 @@ document.addEventListener("click", e => {
     else ajustes[k] = !ajustes[k];
     guardarAjustes(); aplicarTema(); render(); return;
   }
-  if (t.closest("[data-tema]")){ ajustes.tema = {auto:"dia", dia:"noche", noche:"auto"}[ajustes.tema]; guardarAjustes(); aplicarTema(); render(); }
+  const tm = t.closest("[data-tema]");
+  if (tm){ ajustes.tema = tm.dataset.tema; guardarAjustes(); aplicarTema(); render(); }
 });
 document.addEventListener("change", e => {
   if (e.target.id === "url"){ ajustes.url = e.target.value.trim() || URL_DATOS_POR_DEFECTO; ajustes.urlManual = ajustes.url !== URL_DATOS_POR_DEFECTO; guardarAjustes(); cargar(true); }
@@ -701,6 +708,10 @@ window.abrirNoticia = id => { if (POR_ID[id]) abrir(id); else setTimeout(() => P
 window.recargar = () => cargar(true);
 
 if ("serviceWorker" in navigator && location.protocol === "https:" && !nativo) navigator.serviceWorker.register("sw.js").catch(() => {});
+// iPhone ignora user-scalable: se bloquean a mano el pellizco y el doble toque
+document.addEventListener("gesturestart", e => e.preventDefault());
+let ultimoToque = 0;
+document.addEventListener("touchend", e => { const a = Date.now(); if (a - ultimoToque < 300) e.preventDefault(); ultimoToque = a; }, {passive:false});
 aplicarTema();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", aplicarTema);
 guardarAjustes();

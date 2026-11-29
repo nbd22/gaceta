@@ -1,5 +1,5 @@
 // La Gaceta — funciona sin conexión: la interfaz se guarda en el móvil y la edición se descarga cuando hay red.
-const VERSION = "gaceta-v3";
+const VERSION = "gaceta-v4";
 const BASE = ["./", "index.html", "manifest.webmanifest", "iconos/icono-192.png", "iconos/apple-touch-icon.png",
   "fonts/playfair-display-latin-400-normal.woff2", "fonts/playfair-display-latin-700-normal.woff2",
   "fonts/playfair-display-latin-900-normal.woff2", "fonts/playfair-display-latin-400-italic.woff2",
