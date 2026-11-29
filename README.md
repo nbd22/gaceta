@@ -8,5 +8,5 @@ opinión de ambos lados, leyes (BOE, BOJA y prensa), bolsa de EE. UU., cine y av
 - `web/` — la interfaz (estilo periódico).
 - `android/` — la APK: envuelve la interfaz, guarda la última edición para leer sin conexión y avisa de la última hora.
 
-Puesta en marcha: repo público `la-gaceta` → Settings → Pages → rama `gh-pages`.
-Los datos quedan en `https://guille027.github.io/la-gaceta/noticias.json`.
+Puesta en marcha: repo público `gaceta` → Settings → Pages → rama `gh-pages`.
+Los datos quedan en `https://nbd22.github.io/gaceta/noticias.json`.

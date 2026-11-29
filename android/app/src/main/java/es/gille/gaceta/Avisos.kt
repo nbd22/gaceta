@@ -36,7 +36,7 @@ object Avisos {
     private const val CANAL_URGENTE = "ultima_hora"
     private const val CANAL_LEYES = "leyes"
     private const val TRABAJO = "revisar_ultima_hora"
-    const val URL_POR_DEFECTO = "https://guille027.github.io/la-gaceta/noticias.json"
+    const val URL_POR_DEFECTO = "https://nbd22.github.io/gaceta/noticias.json"
 
     fun programar(ctx: Context) {
         val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
