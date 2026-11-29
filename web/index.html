@@ -274,6 +274,8 @@ const guarda = {
   poner(k, v){ try{ localStorage.setItem("gaceta:"+k, JSON.stringify(v)); }catch(e){} }
 };
 const ajustes = Object.assign({tema:"auto", fotos:"bn", rapido:true, avisos:true, ocultas:[], url:URL_DATOS_POR_DEFECTO}, guarda.leer("ajustes", {}));
+// Versiones antiguas guardaron otra dirección por defecto: si no la puso él a mano, se usa la actual
+if (!ajustes.urlManual) ajustes.url = URL_DATOS_POR_DEFECTO;
 let guardadas = guarda.leer("guardadas", {});      // id -> noticia completa (para leer sin conexión)
 let siguiendo = guarda.leer("siguiendo", {});      // id ley -> estado visto
 let E = null, POR_ID = {};
@@ -620,7 +622,7 @@ document.addEventListener("click", e => {
   if (t.closest("[data-tema]")){ ajustes.tema = {auto:"dia", dia:"noche", noche:"auto"}[ajustes.tema]; guardarAjustes(); aplicarTema(); render(); }
 });
 document.addEventListener("change", e => {
-  if (e.target.id === "url"){ ajustes.url = e.target.value.trim() || URL_DATOS_POR_DEFECTO; guardarAjustes(); cargar(true); }
+  if (e.target.id === "url"){ ajustes.url = e.target.value.trim() || URL_DATOS_POR_DEFECTO; ajustes.urlManual = ajustes.url !== URL_DATOS_POR_DEFECTO; guardarAjustes(); cargar(true); }
 });
 $("#cerrar").onclick = () => history.back();
 window.addEventListener("popstate", () => { cerrarHoja(); $("#guardar").style.visibility = ""; });
