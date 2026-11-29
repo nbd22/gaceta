@@ -60,7 +60,7 @@ KW_SECCION = [
     ("cine", r"\b(pel[ií]cula|cine|taquilla|tr[aá]iler|rodaje|director de cine|actor|actriz|premios goya|goya|oscar|[oó]scar|netflix|hbo|festival de (cannes|san sebasti[aá]n|venecia|m[aá]laga|sevilla)|filmin|hollywood)"),
     ("bolsa", r"(wall street|s&p ?500|nasdaq|dow jones|reserva federal|\bfed\b|powell|nyse|bolsa(s)? (de nueva york|estadounidense)|nvidia|apple|microsoft|tesla|amazon|alphabet|meta platforms|bonos del tesoro|stocks?\b|earnings|treasury)"),
     ("economia", r"\b(econom[ií]a|ibex|bolsa|inflaci[oó]n|\bipc\b|\bpib\b|paro|empleo|afiliad|salario|pensiones|hacienda|impuesto|fiscal|\bbce\b|euribor|eur[ií]bor|hipoteca|vivienda|alquiler|empresa|banco|beneficio|ventas|aranceles|exportaci)"),
-    ("politica", r"\b(gobierno|psoe|\bpp\b|vox|sumar|podemos|congreso|senado|elecciones|electoral|feij[oó]o|s[aá]nchez|abascal|d[ií]az|ministr[oa]|moncloa|parlamento|diputad|campa[ñn]a|votaci[oó]n|urnas|investidura|coalici[oó]n|partido|candidat|escrutinio|comicios|29-?n)"),
+    ("politica", r"\b(gobierno|psoe|\bpp\b|vox|sumar|podemos|congreso|senado|elecciones|electoral|feij[oó]o|s[aá]nchez|abascal|d[ií]az|ministr[oa]|moncloa|parlamento|diputad|campa[ñn]a|votaci[oó]n|vot(ar|en|e|a|an|o|os|ante|antes)\b|urnas|investidura|coalici[oó]n|partido|candidat|escrutinio|comicios|29-?n)"),
     ("ciencia", r"\b(cient[ií]fic|investigador|estudio publicado|nasa|esa\b|universidad|telescopio|espacio|planeta|inteligencia artificial|\bia\b|openai|google|chip|software|tecnolog[ií]a|ciberataque|sat[eé]lite|vacuna|c[aá]ncer|gen[eé]tic)"),
     ("cultura", r"\b(libro|novela|escritor|m[uú]sica|concierto|museo|exposici[oó]n|teatro|arte|pintura|cantante|disco|\brae\b|patrimonio|festival)"),
     ("internacional", r"\b(ee\.? ?uu|estados unidos|trump|rusia|ucrania|putin|zelenski|china|israel|gaza|ir[aá]n|onu|otan|uni[oó]n europea|bruselas|francia|alemania|reino unido|venezuela|argentina|m[eé]xico|brasil|colombia|siria|l[ií]bano|jap[oó]n|india)"),
@@ -213,10 +213,48 @@ def leer_feed(feed):
             "tipo": tipo, "autor": limpiar(e.get("author", ""))[:80],
             "texto_rss": texto_rss,
             "idioma": "en" if medio in ("marketwatch", "variety") else "es",
+            "etiqueta": etiqueta_url(link, medio) or etiqueta_feed(url, medio),
         })
         if RX_URL_OPINION.search(link):
             items[-1]["tipo"] = "opinion"
     return items
+
+
+# Feeds cuya sección es fiable: sirven para enseñar al clasificador (se entrena en cada edición, sin IA externa)
+ETIQUETA_FEED = {
+    "00066": "politica", "00069": "politica", "00136": "economia", "00145": "economia", "00073": "sociedad", "00298": "ciencia",
+    "00072": "ciencia", "00071": "cultura", "00128": "cultura", "00067": "deportes",
+    "cincodias": "economia", "expansion": "economia", "fotogramas": "cultura", "espinof": "cultura",
+}
+
+
+def etiqueta_feed(url, medio):
+    m = re.search(r"ch=(\d+)", url)
+    return ETIQUETA_FEED.get(m.group(1)) if m else ETIQUETA_FEED.get(medio)
+
+
+# La sección que el propio medio pone en la dirección del artículo (elpais.com/economia/…)
+SECCION_URL = [
+    ("deportes", r"deportes|diariomadridista|futbol|baloncesto|tenis|motociclismo|formula-1"),
+    ("economia", r"economia|dinero|mercados|inversion|invertia|companias|empresas|fondos-y-planes|criptoactivos|vivienda|mis-finanzas"),
+    ("cultura", r"cultura|noticias-cine|series|peliculas|cine|television|musica|libros|ideas|tintalibre|babelia|teatro|arte"),
+    ("ciencia", r"ciencia|tecnologia|techy|omicrono|salud|teknautas|medioambiente|clima|ciencia-y-salud|innovacion"),
+    ("politica", r"politica|elecciones|espana|nacional"),
+    ("sociedad", r"sociedad|gente|vida|epsocial|sucesos|igualdad|cool|curiosidades|famosos|estilo|gastronomia|educacion|motor|tendencias"),
+]
+RX_SECCION_URL = [(s, re.compile(r"^/(?:[a-z0-9-]+/)?(" + p + r")(/|-)", re.I)) for s, p in SECCION_URL]
+
+
+def etiqueta_url(url, medio):
+    if medio in ("bbcmundo", "rtve", "investing", "marketwatch"):
+        return None
+    path = re.sub(r"^https?://[^/]+", "", url)
+    for s, rx in RX_SECCION_URL:
+        if rx.match(path):
+            if s == "politica" and medio == "diariosevilla":
+                return None
+            return s
+    return None
 
 
 def recoger():
@@ -232,6 +270,8 @@ def recoger():
                 for x in items:
                     if x["url"].split("?")[0] == k and not x["pista"] and it["pista"]:
                         x["pista"] = it["pista"]
+                    if x["url"].split("?")[0] == k and not x.get("etiqueta") and it.get("etiqueta"):
+                        x["etiqueta"] = it["etiqueta"]
                     if x["url"].split("?")[0] == k and it["tipo"] == "urgente":
                         x["urgente_ep"] = True
                 continue
@@ -245,7 +285,15 @@ def recoger():
 
 
 # ----------------------------------------------------------------------------- 2. clasificar
+RX_POLITICA_INT = re.compile(r"\b(presidente|primer ministro|primera ministra|guerra|ataque|bombarde|ej[eé]rcito|militar|alto el fuego|"
+                             r"sanciones|cumbre|diplom|embajad|trump|putin|zelenski|netanyahu|maduro|milei|otan|onu|"
+                             r"golpe de estado|refer[eé]ndum|parlamento europeo|comisi[oó]n europea|von der leyen|kremlin|casa blanca)", re.I)
+RX_INTERNACIONAL = re.compile(KW_SECCION[7][1] + r"\b", re.I)
+ORDEN_TEMAS = ["deportes", "cine", "economia", "politica", "ciencia", "cultura", "sociedad"]
+
+
 def clasificar(it):
+    """Cada noticia va a su tema (política, economía…). Internacional y Sevilla son solo etiquetas."""
     texto = it["titulo"] + " " + it["resumen"][:300]
     tags = set()
     if RX_BOLSA_US.search(texto) and (it["medio"] == "marketwatch" or
@@ -257,24 +305,82 @@ def clasificar(it):
         tags.add("cine")
     if it["pista"] == "sevilla" or RX_SEVILLA.search(texto):
         tags.add("sevilla")
-    seccion = it["pista"]
-    if seccion in (None, "nacional"):
-        for s, rx in RX_SECCION:
-            if s in ("bolsa", "sevilla"):
-                continue
-            if rx.search(it["titulo"]) or (s not in ("cine", "cultura") and rx.search(texto)):
-                if seccion == "nacional" and s in ("internacional",):
-                    continue
-                seccion = s
-                break
-    if seccion in (None, "nacional"):
-        seccion = "sociedad"
-    if seccion == "bolsa":
+    if it["pista"] == "internacional" or (RX_INTERNACIONAL.search(it["titulo"]) and it["pista"] != "sevilla"):
+        tags.add("internacional")
+
+    temas = {s: rx for s, rx in RX_SECCION if s in ORDEN_TEMAS}
+    seccion = None
+    if "bolsa" in tags or (it["pista"] in ("economia", "bolsa") and temas["economia"].search(texto)):
         seccion = "economia"
-    if seccion == "cine":
+    elif "cine" in tags or it["pista"] == "cultura":
         seccion = "cultura"
-        tags.add("cine")
+    elif it["pista"] in ("deportes", "ciencia"):
+        seccion = it["pista"]
+    if seccion is None:  # primero por el titular; si no dice nada, por la entradilla
+        for campo in (it["titulo"], it["resumen"][:300]):
+            for s in ORDEN_TEMAS:
+                if campo is not it["titulo"] and s in ("cine", "cultura"):
+                    continue
+                if temas[s].search(campo):
+                    seccion = s
+                    break
+            if seccion:
+                break
+        if seccion is None and RX_POLITICA_INT.search(texto):
+            seccion = "politica"
+    if seccion == "cine":
+        seccion = "cultura"; tags.add("cine")
+    if seccion is None:
+        seccion = "politica" if RX_POLITICA_INT.search(texto) else "sociedad"
     it["seccion"], it["tags"] = seccion, tags
+
+
+IMG_MAYOR = [
+    (re.compile(r"(img\.europapress\.es/fotoweb/.+_)(\d{2,4})(\.jpg)$"), lambda m: m.group(1) + "800" + m.group(3)),
+    (re.compile(r"(ichef\.bbci\.co\.uk/ace/ws/)(\d+)(/.*)$"), lambda m: m.group(1) + "800" + m.group(3)),
+    (re.compile(r"(ichef\.bbci\.co\.uk/news/)(\d+)(/.*)$"), lambda m: m.group(1) + "800" + m.group(3)),
+]
+
+
+def mejorar_imagen(u):
+    if not u:
+        return u
+    for rx, f in IMG_MAYOR:
+        m = rx.search(u)
+        if m:
+            return u[:m.start()] + f(m)
+    return u
+
+
+def reclasificar(items):
+    """Corrige la sección con un clasificador entrenado en las noticias de feeds ya separados por sección."""
+    from sklearn.linear_model import LogisticRegression
+    es = [i for i in items if i["idioma"] == "es"]
+    ent = [i for i in es if i.get("etiqueta")]
+    if len({i["etiqueta"] for i in ent}) < 4 or len(ent) < 60:
+        return
+    vec = TfidfVectorizer(stop_words=list(STOP), strip_accents="unicode", sublinear_tf=True, ngram_range=(1, 2), min_df=1)
+    Xe = vec.fit_transform([f"{i['titulo']} {i['titulo']} {i['resumen'][:300]}" for i in ent])
+    clf = LogisticRegression(max_iter=2000, C=4, class_weight="balanced").fit(Xe, [i["etiqueta"] for i in ent])
+    resto = [i for i in es if not i.get("etiqueta")]
+    if not resto:
+        return
+    P = clf.predict_proba(vec.transform([f"{i['titulo']} {i['titulo']} {i['resumen'][:300]}" for i in resto]))
+    clases = list(clf.classes_)
+    for i, p in zip(resto, P):
+        k = int(np.argmax(p))
+        if RX_SECCION[0][1].search(i["titulo"]):
+            i["seccion"] = "deportes"
+        elif "bolsa" in i["tags"]:
+            i["seccion"] = "economia"
+        elif RX_SECCION[4][1].search(i["titulo"]) or RX_POLITICA_INT.search(i["titulo"]):
+            i["seccion"] = "politica"
+        elif p[k] >= 0.5:
+            i["seccion"] = clases[k]
+        else:  # duda: solo el titular manda; si tampoco dice nada, es sociedad
+            i["seccion"] = next((s for s in ("economia", "ciencia", "cultura") if RX_SECCION[[x for x, _ in RX_SECCION].index(s)][1].search(i["titulo"])), "sociedad")
+    for i in ent:
+        i["seccion"] = i["etiqueta"]
 
 
 # ----------------------------------------------------------------------------- 3. agrupar
@@ -303,9 +409,21 @@ def agrupar(noticias):
     grupos = defaultdict(list)
     for i, e in enumerate(etiquetas):
         grupos[e].append(i)
+    # Sacamos de cada grupo lo que en realidad no se parece al resto (titulares cortos que coinciden por casualidad)
+    S = 1 - D
+    limpios = []
+    for g in grupos.values():
+        if len(g) < 2:
+            limpios.append(g); continue
+        dentro = []
+        for i in g:
+            media = (S[i, g].sum() - 1) / (len(g) - 1)
+            (dentro.append(i) if media >= (0.27 if len(g) == 2 else 0.2) else limpios.append([i]))
+        if dentro:
+            limpios.append(dentro)
     # Partimos los grupos que mezclan idiomas
     out = []
-    for g in grupos.values():
+    for g in limpios:
         por_idioma = defaultdict(list)
         for i in g:
             por_idioma[noticias[i]["idioma"]].append(i)
@@ -415,7 +533,8 @@ def construir(noticias, grupos, X, visto, cache_textos):
             entradilla = max((i["resumen"] for i in items), key=len)
         entradilla = " ".join(frases(entradilla)[:3]) or entradilla[:420]
 
-        imagen = rep.get("imagen") or next((i["imagen"] for i in items if i.get("imagen")), None)
+        fotos = [i["imagen"] for i in sorted(items, key=lambda i: i["medio"] in ("investing", "okdiario")) if i.get("imagen")]
+        imagen = mejorar_imagen(rep.get("imagen") if rep.get("imagen") and rep["medio"] not in ("investing",) else (fotos[0] if fotos else None))
         primera = min(datetime.fromisoformat(visto.get(i["url"], AHORA.isoformat())) for i in items)
         ultima = max(i["fecha"] for i in items)
         nid = hid(min(i["url"] for i in items))
@@ -423,7 +542,7 @@ def construir(noticias, grupos, X, visto, cache_textos):
             "id": nid,
             "titulo": rep["titulo"],
             "entradilla": entradilla,
-            "seccion": "sevilla" if (seccion in ("sociedad", "politica", "economia", "nacional", "cultura") and "sevilla" in tags and n_medios <= 4) else seccion,
+            "seccion": seccion,
             "tags": sorted(tags),
             "imagen": imagen,
             "fecha": ultima.isoformat(),
@@ -681,7 +800,7 @@ def leyes_noticias(noticias_out):
             ambito = "Sevilla"
         elif re.search(r"junta|parlamento (andaluz|de andalucia)|andaluc|consejo de gobierno", tn):
             ambito = "Andalucía"
-        elif n["seccion"] == "internacional":
+        elif "internacional" in n["tags"]:
             continue
         else:
             ambito = "España"
@@ -733,6 +852,35 @@ def montar_leyes(noticias_out, estado_dir, cache):
     return lst
 
 
+def leyes_como_noticias(leyes):
+    """Las leyes de verdad (no reales decretos menores) publicadas en los últimos días salen también como noticia de Política."""
+    out = []
+    for l in leyes:
+        if l["fuente"] not in ("BOE", "BOJA") or l["rango"] != "ley":
+            continue
+        fecha = datetime.fromisoformat(l["fecha"])
+        if AHORA - fecha > timedelta(days=3):
+            continue
+        texto = l.get("texto") or []
+        medio = l["fuente"].lower()
+        entradilla = (" ".join(frases(texto[0])[:2]) if texto else "") or \
+            f"{l['titulo'].split(',')[0]} se ha publicado en el {l['fuente']} y ya es oficial."
+        out.append({
+            "id": "ley" + l["id"], "titulo": l["titulo"], "entradilla": entradilla,
+            "seccion": "politica", "tags": ["sevilla"] if l["ambito"] in ("Andalucía", "Sevilla") else [],
+            "imagen": None, "fecha": fecha.isoformat(), "primera_vez": fecha.isoformat(), "idioma": "es",
+            "n_medios": 1, "cobertura": {"izq": 0, "centro": 1, "der": 0},
+            "medios": [{"medio": medio, "nombre": l["fuente"], "sesgo": "oficial", "titulo": l["titulo"],
+                        "url": l["url"], "fecha": fecha.isoformat()}],
+            "urgente_ep": False, "importancia": 3.0, "ley": l["id"],
+            "texto": texto, "texto_fuente": {"medio": medio, "nombre": l["fuente"], "sesgo": "oficial"},
+            "claves": puntuar_claves(texto, entradilla) if texto else [],
+            "min_rapido": 1, "seg_rapido": 45, "min_total": max(1, round(len(" ".join(texto).split()) / 200)),
+            "_centro": None,
+        })
+    return out
+
+
 # ----------------------------------------------------------------------------- 8. bolsa
 def mercados():
     out = []
@@ -778,6 +926,10 @@ def main():
     for it in items:
         visto.setdefault(it["url"], AHORA.isoformat())
         clasificar(it)
+    reclasificar(items)
+    for it in items:
+        if it["seccion"] == "cultura" and "cine" not in it["tags"] and re.search(KW_SECCION[1][1], it["titulo"], re.I):
+            it["tags"].add("cine")
     ventana = AHORA - timedelta(hours=36)
     noticias = [i for i in items if i["tipo"] == "noticia" and i["fecha"] > ventana and not RX_BASURA.search(i["titulo"])]
     opiniones = [i for i in items if i["tipo"] == "opinion"]
@@ -786,6 +938,7 @@ def main():
     salida_n = construir(noticias, grupos, X, visto, cache_textos)
     opinion(salida_n, opiniones, vec)
     leyes = montar_leyes(salida_n, estado_dir, cache_leyes)
+    salida_n += leyes_como_noticias(leyes)
 
     # --- última hora
     ultima = []
@@ -802,21 +955,53 @@ def main():
     avisadas = {k: v for k, v in avisadas.items() if AHORA - datetime.fromisoformat(v) < timedelta(hours=6)}
     ultima.sort(key=lambda x: x["hora"], reverse=True)
 
-    # --- portada y secciones
+    # --- portada variada: lo más importante, sin repetir tema ni llenarla de una sola sección
+    por_imp = sorted(salida_n, key=lambda n: -n["importancia"])
+    cupo = {"politica": 3, "economia": 3, "sociedad": 3, "ciencia": 2, "cultura": 2, "deportes": 2}
+    minimo = {"deportes": 4, "cultura": 3, "ciencia": 3}
+    cands = [n for n in por_imp if n["idioma"] == "es" and n["n_medios"] >= minimo.get(n["seccion"], 2) and n.get("_centro") is not None]
+    elegidas, usadas = [], Counter()
+    while cands and len(elegidas) < 14:
+        mejor, mejor_p = None, -1
+        for n in cands:
+            enorme = n["n_medios"] >= 9
+            if usadas[n["seccion"]] >= cupo.get(n["seccion"], 2) and not enorme:
+                continue
+            parecido = max((float(cosine_similarity(n["_centro"], e["_centro"])[0, 0]) for e in elegidas), default=0.0)
+            if parecido > 0.3 and not enorme:
+                continue
+            p = n["importancia"] * (1 - 0.9 * parecido)
+            if p > mejor_p:
+                mejor, mejor_p = n, p
+        if not mejor:
+            break
+        elegidas.append(mejor); usadas[mejor["seccion"]] += 1; cands.remove(mejor)
+    # Si falta variedad, se completa con lo mejor de las secciones que no han salido (aunque lo cuente un solo medio neutral)
+    for n in por_imp:
+        if len(elegidas) >= 14:
+            break
+        if n in elegidas or n["idioma"] != "es" or usadas[n["seccion"]] >= 1 or n["seccion"] not in ("economia", "ciencia", "cultura", "sociedad"):
+            continue
+        if n["n_medios"] == 1 and sesgo(n["medios"][0]["medio"]) not in ("agencia", "centro"):
+            continue
+        elegidas.append(n); usadas[n["seccion"]] += 1
+    portada = [n["id"] for n in elegidas]
     for n in salida_n:
         n.pop("_centro", None); n.pop("_items", None)
-    por_imp = sorted(salida_n, key=lambda n: -n["importancia"])
-    portada = [n["id"] for n in por_imp if n["n_medios"] >= 2 and n["seccion"] != "deportes" and n["idioma"] == "es"][:16]
+
     secciones = defaultdict(list)
     for n in por_imp:
         secciones[n["seccion"]].append(n["id"])
-        for t in n["tags"]:
-            if t in ("bolsa", "cine", "sevilla") and t != n["seccion"]:
+        for t in ("bolsa", "cine"):
+            if t in n["tags"]:
                 secciones[t].append(n["id"])
     eeuu = {n["id"] for n in por_imp if "eeuu" in n["tags"]}
     secciones["bolsa"] = sorted(secciones.get("bolsa", []), key=lambda i: i not in eeuu)
-    for s in secciones:
-        secciones[s] = secciones[s][:30]
+    idioma = {n["id"]: n["idioma"] for n in por_imp}
+    for s_ in secciones:
+        if s_ != "bolsa":
+            secciones[s_] = sorted(secciones[s_], key=lambda i: idioma[i] != "es")
+        secciones[s_] = secciones[s_][:30]
 
     local = AHORA.astimezone(MADRID)
     edicion = {

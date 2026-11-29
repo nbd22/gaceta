@@ -33,6 +33,8 @@ MEDIOS = {
     "fotogramas":  {"nombre": "Fotogramas", "sesgo": "centro"},
     "espinof":     {"nombre": "Espinof", "sesgo": "centro"},
     "variety":     {"nombre": "Variety", "sesgo": "int"},
+    "boe":         {"nombre": "BOE", "sesgo": "oficial"},
+    "boja":        {"nombre": "BOJA", "sesgo": "oficial"},
 }
 
 FEEDS = [

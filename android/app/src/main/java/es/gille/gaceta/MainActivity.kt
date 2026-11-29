@@ -13,6 +13,9 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.core.app.ActivityCompat
@@ -59,7 +62,15 @@ class MainActivity : ComponentActivity() {
                 idPendiente?.let { abrirNoticiaEnWeb(it); idPendiente = null }
             }
         }
-        setContentView(web)
+        // Android 15 dibuja la app detrás de la barra de estado: dejamos ese hueco en negro tinta
+        val marco = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#1D1A16")) }
+        marco.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        ViewCompat.setOnApplyWindowInsetsListener(marco) { v, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        setContentView(marco)
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {

@@ -59,12 +59,13 @@ img{display:block;max-width:100%}
 
 /* ---------- teletipo superior ---------- */
 .teletipo{position:sticky;top:0;z-index:30;background:var(--tinta);color:var(--papel);font-family:var(--tele);
-  font-size:12.5px;height:28px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;padding-top:env(safe-area-inset-top)}
-.teletipo .pista{display:inline-block;padding-left:100%;animation:corre 70s linear infinite}
+  font-size:14px;line-height:34px;height:34px;overflow:hidden;white-space:nowrap}
+.teletipo .pista{display:inline-block;padding-left:100%;animation:corre var(--dur,90s) linear infinite}
 .teletipo span{margin-right:28px}
 .teletipo .sube{color:#9fd3a9}.teletipo .baja{color:#ff8d80}
 .teletipo .urg{color:#ffd166;font-weight:700}
 @keyframes corre{to{transform:translateX(-100%)}}
+.lugar{border:1px solid var(--tinta-3);padding:0 5px;color:var(--tinta-2)}
 @media (prefers-reduced-motion:reduce){.teletipo .pista{animation:none;padding-left:var(--gutter)}}
 
 /* ---------- cabecera ---------- */
@@ -77,7 +78,7 @@ img{display:block;max-width:100%}
 
 /* ---------- índice de secciones ---------- */
 .indice{display:flex;gap:18px;overflow-x:auto;padding:9px var(--gutter);border-bottom:1px solid var(--raya);
-  scrollbar-width:none;font-family:var(--palo);font-stretch:88%;font-weight:600;font-size:14px;position:sticky;top:28px;
+  scrollbar-width:none;font-family:var(--palo);font-stretch:88%;font-weight:600;font-size:14px;position:sticky;top:34px;
   background:var(--papel);z-index:20}
 .indice::-webkit-scrollbar{display:none}
 .indice button{white-space:nowrap;padding:2px 0;color:var(--tinta-2)}
@@ -211,6 +212,15 @@ article[data-id]{cursor:pointer}
 .sigo{color:var(--tinta);font-family:var(--palo);font-stretch:85%;font-size:12px;font-weight:700;border:1px solid var(--tinta);padding:1px 7px}
 .sigo[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
 
+.leyes-hoy{margin:14px 0 4px;border:1.5px solid var(--tinta);padding:10px 0 12px;background:var(--papel-2)}
+.leyes-cab{display:flex;align-items:baseline;justify-content:space-between;padding:0 12px 8px;border-bottom:1px solid var(--raya)}
+.leyes-cab h3{font-family:var(--titular);font-style:italic;font-weight:700;font-size:18px}
+.leyes-cab span{font-family:var(--palo);font-stretch:85%;font-size:12px;color:var(--tinta-3)}
+.carrusel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 12px 2px;scrollbar-width:none}
+.carrusel::-webkit-scrollbar{display:none}
+.tarjeta-ley{flex:0 0 82%;scroll-snap-align:start;background:var(--papel);border:1px solid var(--raya);padding:10px 12px;cursor:pointer;display:flex;flex-direction:column}
+.tarjeta-ley h4{font-family:var(--titular);font-weight:700;font-size:16px;line-height:1.22;margin:6px 0 10px;flex:1;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 /* ---------- ajustes ---------- */
 .ajuste{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--raya)}
 .ajuste b{font-family:var(--titular);font-size:17px}
@@ -223,7 +233,7 @@ article[data-id]{cursor:pointer}
 
 /* ---------- barra inferior ---------- */
 .abajo{position:fixed;bottom:0;left:0;right:0;z-index:35;background:var(--papel);border-top:3px double var(--raya);
-  display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+  display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
 .abajo button{padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--palo);font-stretch:85%;font-size:11.5px;font-weight:600;color:var(--tinta-3)}
 .abajo button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
 .abajo button[aria-current="true"]{color:var(--tinta)}
@@ -250,7 +260,6 @@ article[data-id]{cursor:pointer}
 
 <nav class="abajo" id="abajo" aria-label="Navegación principal">
   <button data-vista="portada" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M7 8h10M7 12h4M7 16h4M13 12h4v4h-4z"/></svg>Edición</button>
-  <button data-vista="leyes"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M7 7l-3 7h6zM17 7l-3 7h6zM8 21h8"/></svg>Leyes</button>
   <button data-vista="guardadas"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Guardadas</button>
   <button data-vista="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ajustes</button>
 </nav>
@@ -260,10 +269,12 @@ article[data-id]{cursor:pointer}
 /* ======================= configuración ======================= */
 const URL_DATOS_POR_DEFECTO = "https://nbd22.github.io/gaceta/noticias.json";
 const SECCIONES = [
-  ["portada","Portada"],["politica","Política"],["economia","Economía"],["bolsa","Bolsa EE. UU."],
-  ["internacional","Internacional"],["sociedad","Sociedad"],["sevilla","Sevilla y Andalucía"],
-  ["ciencia","Ciencia y tecnología"],["cultura","Cultura"],["cine","Cine"],["deportes","Deportes"]
+  ["portada","Portada"],["politica","Política"],["economia","Economía"],["sociedad","Sociedad"],
+  ["ciencia","Ciencia y tecnología"],["cultura","Cultura"],["deportes","Deportes"]
 ];
+const SUBBLOQUES = {economia:["bolsa","Bolsa EE. UU."], cultura:["cine","Cine"]};
+// La línea editorial de cada medio solo se enseña donde importa
+const IDEOLOGICA = s => ["politica","economia","sociedad"].includes(s);
 const SESGO = {izq:"Izquierda",cizq:"Centroizquierda",centro:"Centro",cder:"Centroderecha",der:"Derecha",agencia:"Agencia",int:"Internacional",oficial:"Oficial"};
 const PASOS = ["Propuesta","En trámite","Aprobada","En vigor"];
 
@@ -308,16 +319,23 @@ const nombreSec = id => (SECCIONES.find(s => s[0] === id) || [id, id])[1];
 
 function foto(n, extra=""){
   if (!n.imagen) return "";
-  return `<img class="foto" ${extra} loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(n.imagen)}" onerror="this.remove()">`;
+  return `<img class="foto" ${extra} loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(n.imagen)}" onerror="this.remove()" onload="fotoPequena(this)">`;
+}
+// Una foto pequeña ampliada se ve pixelada: en los huecos grandes se quita
+function fotoPequena(img){
+  const ancho = img.getBoundingClientRect().width * (window.devicePixelRatio || 1);
+  if (img.naturalWidth && img.naturalWidth < Math.min(ancho * 0.55, 560)) img.remove();
 }
 function cobertura(n){
+  if (!IDEOLOGICA(n.seccion)) return "";
   const c = n.cobertura || {izq:0,centro:0,der:0}, t = (c.izq + c.centro + c.der) || 1;
   return `<div class="cob" aria-label="Cobertura: ${c.izq} de izquierda, ${c.centro} de centro, ${c.der} de derecha">
     <span class="barra"><i class="i" style="width:${c.izq/t*100}%"></i><i class="c" style="width:${c.centro/t*100}%"></i><i class="d" style="width:${c.der/t*100}%"></i></span>
     <small>Izq. ${c.izq} · Centro ${c.centro} · Der. ${c.der}</small></div>`;
 }
 function meta(n, conSeccion=true){
-  return `<div class="meta">${n.urgente?'<span class="urgente-tag">Última hora</span>':""}${conSeccion?`<span class="seccion-tag">${esc(nombreSec(n.seccion))}</span>`:""}<span>${hace(n.fecha)}</span><span>${n.n_medios} ${n.n_medios===1?"medio":"medios"}</span><span>${ajustes.rapido ? lectura(n) : n.min_total + " min"}</span></div>`;
+  const lugar = (n.tags||[]).includes("sevilla") ? "Sevilla y Andalucía" : (n.tags||[]).includes("internacional") ? "Internacional" : "";
+  return `<div class="meta">${n.urgente?'<span class="urgente-tag">Última hora</span>':""}${conSeccion?`<span class="seccion-tag">${esc(nombreSec(n.seccion))}</span>`:""}${lugar?`<span class="lugar">${lugar}</span>`:""}<span>${hace(n.fecha)}</span><span>${n.n_medios} ${n.n_medios===1?"medio":"medios"}</span><span>${ajustes.rapido ? lectura(n) : n.min_total + " min"}</span></div>`;
 }
 
 /* ======================= carga de datos ======================= */
@@ -355,7 +373,9 @@ function teletipo(){
   for (const m of (E.mercados || [])) partes.push(`<span>${esc(m.nombre)} ${m.valor.toLocaleString("es-ES")} <b class="${m.cambio>=0?"sube":"baja"}">${m.cambio>=0?"▲":"▼"} ${Math.abs(m.cambio).toLocaleString("es-ES")} %</b></span>`);
   const top = (E.portada || []).slice(0,4).map(id => POR_ID[id]).filter(Boolean);
   for (const n of top) partes.push(`<span>${esc(n.titulo)}</span>`);
-  $("#teletipo").innerHTML = partes.join("") || "<span>La Gaceta · edición del día</span>";
+  const t = $("#teletipo");
+  t.innerHTML = partes.join("") || "<span>La Gaceta · edición del día</span>";
+  t.style.setProperty("--dur", Math.max(40, t.textContent.length / 7) + "s");
 }
 
 /* ======================= vistas ======================= */
@@ -365,7 +385,6 @@ function render(){
   document.querySelectorAll(".pestana").forEach(p => p.remove());
   const app = $("#app");
   if (vista === "portada") app.innerHTML = cabecera() + indice() + `<main>${seccion === "portada" ? portada() : paginaSeccion(seccion)}</main>`;
-  if (vista === "leyes") app.innerHTML = cabecera(true) + `<main>${leyes()}</main>`;
   if (vista === "guardadas") app.innerHTML = cabecera(true) + `<main>${pagGuardadas()}</main>`;
   if (vista === "ajustes") app.innerHTML = cabecera(true) + `<main>${pagAjustes()}</main>`;
   if (vista === "portada" && seccion !== "portada") pestanas();
@@ -425,10 +444,10 @@ function mercados(){
     <div class="${x.cambio>=0?"sube":"baja"}">${chispa(x.serie)}</div></div>`).join("")}</div>
     <div class="pie">Cierre del ${fechaCorta(m[0].fecha)} · últimos 5 días</div></aside>`;
 }
-function bloqueSeccion(id, cuantas=3){
+function bloqueSeccion(id, cuantas=3, titulo=null, destino=null){
   const ids = (E.secciones[id] || []).filter(i => !(E.portada||[]).includes(i)).slice(0, cuantas);
-  if (!ids.length || ajustes.ocultas.includes(id)) return "";
-  return `<div class="rotulo"><h2>${nombreSec(id)}</h2><button data-seccion="${id}">Ver sección</button></div>` +
+  if (!ids.length || ajustes.ocultas.includes(destino || id)) return "";
+  return `<div class="rotulo"><h2>${titulo || nombreSec(id)}</h2><button data-seccion="${destino || id}">Ver sección</button></div>` +
     ids.map(i => piezaFila(POR_ID[i], false)).join("");
 }
 function portada(){
@@ -440,19 +459,28 @@ function portada(){
   h += ns.slice(3, 7).map(n => piezaFila(n)).join("");
   h += mercados();
   h += ns.slice(7).map(n => piezaFila(n)).join("");
-  h += bloqueSeccion("bolsa") + bloqueSeccion("sevilla") + bloqueSeccion("cine") + leyesResumen() + bloqueSeccion("internacional");
+  h += bloqueSeccion("bolsa", 3, "Bolsa EE. UU.", "economia") + bloqueSeccion("cine", 3, "Cine", "cultura");
   h += `<p class="estado">Fin de la edición · desliza hacia abajo para actualizar</p>`;
   return h;
 }
 function paginaSeccion(id){
   const ids = E.secciones[id] || [];
   let h = `<h2 class="secc-titulo">${nombreSec(id)}</h2>`;
-  if (id === "bolsa") h += mercados();
+  if (id === "politica") h += carruselLeyes();
   if (!ids.length) return h + `<p class="vacio">Hoy no hay noticias en esta sección.</p>`;
-  const ns = ids.map(i => POR_ID[i]).filter(Boolean);
+  const sub = SUBBLOQUES[id];
+  const idsSub = sub ? (E.secciones[sub[0]] || []).slice(0, 5) : [];
+  const ns = ids.filter(i => !idsSub.includes(i)).map(i => POR_ID[i]).filter(Boolean);
+  if (!ns.length) return h;
   h += piezaAbre(ns[0]);
   if (ns.length > 2) h += piezaPar(ns[1], ns[2]);
-  h += ns.slice(ns.length > 2 ? 3 : 1).map(n => piezaFila(n, false)).join("");
+  const resto = ns.slice(ns.length > 2 ? 3 : 1);
+  h += resto.slice(0, 4).map(n => piezaFila(n, false)).join("");
+  if (sub && idsSub.length){
+    h += `<div class="rotulo"><h2>${sub[1]}</h2></div>` + (id === "economia" ? mercados() : "") + idsSub.map(i => piezaFila(POR_ID[i], false)).join("");
+    if (resto.length > 4) h += `<div class="rotulo"><h2>Más ${nombreSec(id).toLowerCase()}</h2></div>`;
+  }
+  h += resto.slice(4).map(n => piezaFila(n, false)).join("");
   return h + `<p class="estado">Desliza a los lados para cambiar de sección</p>`;
 }
 
@@ -479,10 +507,10 @@ function pintarNoticia(rapido){
       (!tieneTexto ? `<p class="aviso">De esta noticia solo hay resumen: los medios que la publican no dejan leer el texto completo fuera de su web.</p>` : "");
   } else {
     cuerpo = `<p class="ent-grande">${esc(n.entradilla)}</p><div class="cuerpo">${n.texto.map(p => `<p>${esc(p)}</p>`).join("")}</div>` +
-      `<p class="aviso">Texto completo tomado de ${esc(tf.nombre)} (${SESGO[tf.sesgo].toLowerCase()}).</p>`;
+      `<p class="aviso">Texto completo tomado de ${esc(tf.nombre)}${IDEOLOGICA(n.seccion) ? ` (${SESGO[tf.sesgo].toLowerCase()})` : ""}.</p>`;
   }
   const medios = (n.medios || []).map(m => `<a class="medio" href="${esc(m.url)}" data-externo>
-      <div class="quien">${esc(m.nombre)} <span class="etq ${m.sesgo}">${SESGO[m.sesgo]}</span><span style="margin-left:auto;font-weight:400;color:var(--tinta-3)">${hora(m.fecha)}</span></div>
+      <div class="quien">${esc(m.nombre)} ${IDEOLOGICA(n.seccion) ? `<span class="etq ${m.sesgo}">${SESGO[m.sesgo]}</span>` : ""}<span style="margin-left:auto;font-weight:400;color:var(--tinta-3)">${hora(m.fecha)}</span></div>
       <div class="t">${esc(m.titulo)}</div></a>`).join("");
   const op = n.opinion ? `<section class="bloque"><h2>Opinión</h2><p class="exp">Columnas de medios de cada lado sobre este tema. Son opiniones, no hechos.</p>
       <div class="opinion">${["izquierda","derecha"].map(l => `<div><h3>${l === "izquierda" ? "Desde la izquierda" : "Desde la derecha"}</h3>${
@@ -496,7 +524,7 @@ function pintarNoticia(rapido){
       <button data-modo="rapido" aria-pressed="${rapido}">Rápido · ${lectura(n)}</button>
       <button data-modo="completo" aria-pressed="${!rapido}">Completa · ${n.min_total} min</button></div>` : ""}
     ${cuerpo}
-    ${n.n_medios > 1 ? `<section class="bloque"><h2>Cómo lo cuenta cada medio</h2>${cobertura(n)}${medios}</section>` : `<section class="bloque"><h2>Fuente</h2>${medios}</section>`}
+    ${n.n_medios > 1 ? `<section class="bloque"><h2>${IDEOLOGICA(n.seccion) ? "Cómo lo cuenta cada medio" : "Otros medios que la publican"}</h2>${cobertura(n)}${medios}</section>` : `<section class="bloque"><h2>Fuente</h2>${medios}</section>`}
     ${op}
   </div>`;
 }
@@ -519,22 +547,28 @@ function piezaLey(l){
     <div class="pasos" aria-label="Estado: ${esc(l.estado)}">${PASOS.map((s,i) => `<span class="${i<=p?"hecho":""}">${s}</span>`).join("")}</div>
   </article>`;
 }
-function leyesResumen(){
-  const ls = (E.leyes || []).filter(l => l.rango !== "norma").slice(0,3);
-  if (!ls.length) return "";
-  return `<div class="rotulo"><h2>Leyes</h2><button data-ir="leyes">Ver todas</button></div>` + ls.map(piezaLey).join("");
-}
-function leyes(){
-  const todas = E ? E.leyes || [] : [];
-  const amb = ["Todas","España","Andalucía","Sevilla","Siguiendo"];
-  const f = todas.filter(l => filtroLey === "Todas" || (filtroLey === "Siguiendo" ? siguiendo[l.id] : l.ambito === filtroLey));
-  const principales = f.filter(l => l.rango !== "norma"), normas = f.filter(l => l.rango === "norma");
-  let h = `<h2 class="secc-titulo" style="font-size:44px">Leyes</h2>
-    <p class="aviso" style="margin-top:10px">Lo que se propone, se tramita, se aprueba y entra en vigor. Lo oficial sale del BOE y el BOJA; lo que aún está en el aire, de la prensa.</p>
-    <div class="filtros">${amb.map(a => `<button data-filtro="${a}" aria-pressed="${a===filtroLey}">${a}</button>`).join("")}</div>`;
-  h += principales.length ? principales.map(piezaLey).join("") : `<p class="vacio">No hay leyes ${filtroLey === "Siguiendo" ? "que sigas" : "en este ámbito"} esta semana.</p>`;
-  if (normas.length) h += `<div class="rotulo"><h2>Otras normas del BOE</h2></div>` + normas.map(piezaLey).join("");
-  return h;
+function fechaDia(iso){ return new Date(iso).toLocaleDateString("es-ES",{timeZone:"Europe/Madrid"}); }
+function carruselLeyes(){
+  const todas = (E.leyes || []).filter(l => l.estado === "Aprobada" || l.estado === "Publicada" || l.estado === "En vigor");
+  if (!todas.length) return "";
+  // Las aprobadas o publicadas hoy; si hoy no hay, las del último día con alguna
+  const hoy = fechaDia(E.generado);
+  let ls = todas.filter(l => fechaDia(l.fecha) === hoy), titulo = "Aprobadas hoy";
+  if (!ls.length){
+    const ultimo = fechaDia(todas[0].fecha);
+    ls = todas.filter(l => fechaDia(l.fecha) === ultimo);
+    titulo = `Aprobadas el ${fechaCorta(todas[0].fecha)}`;
+  }
+  ls.sort((a,b) => (a.rango === "norma") - (b.rango === "norma"));
+  return `<section class="leyes-hoy" aria-label="${titulo}">
+    <div class="leyes-cab"><h3>${titulo}</h3><span>${ls.length} ${ls.length===1?"norma":"normas"} · desliza</span></div>
+    <div class="carrusel">${ls.map(l => {
+      const p = pasoDe(l.estado);
+      return `<article class="tarjeta-ley" data-ley="${l.id}">
+        <div class="meta"><span class="seccion-tag">${esc(l.ambito)}</span><span>${l.fuente === "Prensa" ? "Prensa" : esc(l.fuente)}</span>${l.rango === "ley" ? '<span class="lugar">Ley</span>' : ""}</div>
+        <h4>${esc(l.titulo)}</h4>
+        <div class="pasos">${PASOS.map((s,i) => `<span class="${i<=p?"hecho":""}">${s}</span>`).join("")}</div>
+      </article>`;}).join("")}</div></section>`;
 }
 function abrirLey(id){
   const l = (E.leyes || []).find(x => x.id === id);
@@ -548,7 +582,8 @@ function abrirLey(id){
     <div class="meta"><span class="seccion-tag">${esc(l.ambito)}</span><span>${esc(l.fuente)}</span><span>${esc(l.tema || "")}</span></div>
     <h1 style="font-size:24px">${esc(l.titulo)}</h1>
     <div class="pasos">${PASOS.map((s,i) => `<span class="${i<=p?"hecho":""}">${s}</span>`).join("")}</div>
-    <div class="firma" style="margin-top:14px">${l.vigencia ? `En vigor desde el ${fechaCorta(l.vigencia)}` : esc(l.estado)} · publicada el ${fechaCorta(l.fecha)}</div>
+    <div class="firma" style="margin-top:14px;display:flex;align-items:center;gap:8px"><span>${l.vigencia ? `En vigor desde el ${fechaCorta(l.vigencia)}` : esc(l.estado)} · ${fechaCorta(l.fecha)}</span>
+      <button class="sigo" data-seguir="${l.id}" aria-pressed="${!!siguiendo[l.id]}" style="margin-left:auto">${siguiendo[l.id] ? "Siguiendo" : "Seguir"}</button></div>
     ${(l.texto||[]).length ? `<div class="bloque" style="margin-top:6px"><h2>Qué dice la norma</h2><p class="exp">Exposición de motivos, tal como aparece en el boletín oficial.</p><div class="cuerpo">${l.texto.map(t=>`<p>${esc(t)}</p>`).join("")}</div></div>` : `<p class="aviso">El boletín no trae exposición de motivos para esta norma.</p>`}
     ${l.url ? `<a class="medio" href="${esc(l.url)}" data-externo><div class="quien">Texto oficial</div><div class="t">Abrir en ${esc(l.fuente)}</div></a>` : ""}
   </div>`;
@@ -593,7 +628,8 @@ document.addEventListener("click", e => {
     e.stopPropagation();
     const id = seg.dataset.seguir, l = E.leyes.find(x => x.id === id);
     if (siguiendo[id]) delete siguiendo[id]; else siguiendo[id] = l ? l.estado : "?";
-    guarda.poner("siguiendo", siguiendo); guardarAjustes(); render(); return;
+    guarda.poner("siguiendo", siguiendo); guardarAjustes();
+    seg.setAttribute("aria-pressed", !!siguiendo[id]); seg.textContent = siguiendo[id] ? "Siguiendo" : "Seguir"; return;
   }
   const col = t.closest("[data-col]");
   if (col){ const d = $("#col-" + col.dataset.col); d.hidden = !d.hidden; col.textContent = d.hidden ? "Leer la columna" : "Cerrar la columna"; return; }
@@ -638,7 +674,7 @@ window.addEventListener("hashchange", () => { const id = location.hash.slice(1);
 
 /* deslizar entre secciones y tirar para actualizar */
 let x0 = null, y0 = null, enTop = false;
-addEventListener("touchstart", e => { if ($("#hoja").classList.contains("abierta")) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; enTop = scrollY <= 0; }, {passive:true});
+addEventListener("touchstart", e => { if ($("#hoja").classList.contains("abierta") || e.target.closest(".carrusel")) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; enTop = scrollY <= 0; }, {passive:true});
 addEventListener("touchend", e => {
   if (x0 === null) return;
   const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
