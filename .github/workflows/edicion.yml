@@ -1,6 +1,6 @@
 name: Edición de La Gaceta
 
-# Cada 30 minutos: recoge las noticias, detecta la última hora y publica noticias.json
+# Cada 30 minutos: recoge las noticias, detecta la última hora y publica noticias.json.
 # en GitHub Pages (rama gh-pages). Corre en los servidores de GitHub, no en tu ordenador.
 # Para pararlo: pestaña Actions → "Edición de La Gaceta" → ⋯ → Disable workflow.
 on:
