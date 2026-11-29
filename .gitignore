@@ -1,0 +1,8 @@
+public/
+web/noticias.json
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+android/local.properties
+__pycache__/

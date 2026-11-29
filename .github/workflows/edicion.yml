@@ -1,0 +1,58 @@
+name: Edición de La Gaceta
+
+# Cada 30 minutos: recoge las noticias, detecta la última hora y publica noticias.json
+# en GitHub Pages (rama gh-pages). Corre en los servidores de GitHub, no en tu ordenador.
+# Para pararlo: pestaña Actions → "Edición de La Gaceta" → ⋯ → Disable workflow.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["generador/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: edicion
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Recuperar la edición anterior (memoria entre ejecuciones)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: public
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: generador/requirements.txt
+
+      - run: pip install -r generador/requirements.txt
+
+      - name: Generar la edición
+        run: |
+          rm -rf public/.git
+          python generador/generar.py --salida public
+          touch public/.nojekyll
+
+      - name: Publicar en GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./public
+          publish_branch: gh-pages
+          force_orphan: true
+          user_name: "gaceta-bot"
+          user_email: "gaceta-bot@users.noreply.github.com"
+          commit_message: "Edición"

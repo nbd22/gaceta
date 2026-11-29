@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EBE3D2">
+<title>La Gaceta</title>
+<style>
+@font-face{font-family:"Playfair";src:url(fonts/playfair-display-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Playfair";src:url(fonts/playfair-display-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Playfair";src:url(fonts/playfair-display-latin-900-normal.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Playfair";src:url(fonts/playfair-display-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Playfair";src:url(fonts/playfair-display-latin-700-italic.woff2) format("woff2");font-weight:700;font-style:italic;font-display:swap}
+@font-face{font-family:"Serif4";src:url(fonts/source-serif-4-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Serif4";src:url(fonts/source-serif-4-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Serif4";src:url(fonts/source-serif-4-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Serif4";src:url(fonts/source-serif-4-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Archivo";src:url(fonts/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Telegrafo";src:url(fonts/courier-prime-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Telegrafo";src:url(fonts/courier-prime-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+
+:root{
+  --papel:#EBE3D2;      /* papel de periódico envejecido */
+  --papel-2:#E2D8C3;    /* recuadros */
+  --tinta:#1D1A16;
+  --tinta-2:#4F4940;
+  --tinta-3:#8A8173;
+  --sello:#B3261E;      /* rojo de rotativa: solo última hora, urgente y bajadas */
+  --verde:#2F5D3A;      /* subidas de bolsa */
+  --raya:#1D1A16;
+  --foto-filtro:grayscale(1) contrast(1.18) brightness(1.02) sepia(.18);
+  --gutter:16px;
+  --serif:"Serif4",Georgia,serif;
+  --titular:"Playfair",Georgia,serif;
+  --palo:"Archivo",Arial,sans-serif;
+  --tele:"Telegrafo","Courier New",monospace;
+  color-scheme:light;
+}
+:root[data-tema="noche"]{
+  --papel:#1C1A16;--papel-2:#26231D;--tinta:#E9E1D0;--tinta-2:#BDB4A3;--tinta-3:#867E70;
+  --sello:#E0574B;--verde:#7DB88A;--raya:#E9E1D0;
+  --foto-filtro:grayscale(1) contrast(1.05) brightness(.88) sepia(.1);
+  color-scheme:dark;
+}
+:root[data-fotos="color"]{--foto-filtro:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--papel);color:var(--tinta)}
+body{font-family:var(--serif);font-size:17px;line-height:1.5;-webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:contain;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+/* grano de papel */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-tema="noche"] body::before{mix-blend-mode:screen;opacity:.05}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--sello);outline-offset:2px}
+.foto{width:100%;object-fit:cover;filter:var(--foto-filtro);background:var(--papel-2);border:1px solid var(--raya)}
+
+/* ---------- teletipo superior ---------- */
+.teletipo{position:sticky;top:0;z-index:30;background:var(--tinta);color:var(--papel);font-family:var(--tele);
+  font-size:12.5px;height:28px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;padding-top:env(safe-area-inset-top)}
+.teletipo .pista{display:inline-block;padding-left:100%;animation:corre 70s linear infinite}
+.teletipo span{margin-right:28px}
+.teletipo .sube{color:#9fd3a9}.teletipo .baja{color:#ff8d80}
+.teletipo .urg{color:#ffd166;font-weight:700}
+@keyframes corre{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.teletipo .pista{animation:none;padding-left:var(--gutter)}}
+
+/* ---------- cabecera ---------- */
+.cabecera{padding:14px var(--gutter) 0;text-align:center}
+.lineaed{display:flex;justify-content:space-between;font-family:var(--palo);font-size:11px;letter-spacing:.02em;
+  border-bottom:1px solid var(--raya);padding-bottom:5px;color:var(--tinta-2);font-stretch:85%}
+.cabecera h1{font-family:var(--titular);font-weight:900;font-size:clamp(46px,15vw,64px);line-height:1;letter-spacing:-.02em;margin:10px 0 2px}
+.lema{font-family:var(--titular);font-style:italic;font-size:14px;color:var(--tinta-2)}
+.doble{border-top:3px solid var(--raya);border-bottom:1px solid var(--raya);height:7px;margin-top:10px}
+
+/* ---------- índice de secciones ---------- */
+.indice{display:flex;gap:18px;overflow-x:auto;padding:9px var(--gutter);border-bottom:1px solid var(--raya);
+  scrollbar-width:none;font-family:var(--palo);font-stretch:88%;font-weight:600;font-size:14px;position:sticky;top:28px;
+  background:var(--papel);z-index:20}
+.indice::-webkit-scrollbar{display:none}
+.indice button{white-space:nowrap;padding:2px 0;color:var(--tinta-2)}
+.indice button[aria-current="true"]{color:var(--tinta);box-shadow:inset 0 -2px 0 var(--tinta)}
+
+main{padding:0 var(--gutter)}
+.vacio{padding:48px 8px;text-align:center;color:var(--tinta-2);font-style:italic}
+
+/* ---------- piezas de portada ---------- */
+.meta{font-family:var(--palo);font-stretch:85%;font-size:12px;color:var(--tinta-3);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seccion-tag{color:var(--tinta);font-weight:700}
+.urgente-tag{background:var(--sello);color:#fff;font-weight:700;padding:1px 6px}
+.abre{padding:16px 0 18px;border-bottom:1px solid var(--raya)}
+.abre .foto{aspect-ratio:4/3}
+.abre h2{font-family:var(--titular);font-weight:900;font-size:31px;line-height:1.08;margin:12px 0 8px;letter-spacing:-.01em}
+.abre p.ent{font-size:17px;color:var(--tinta-2);margin-bottom:10px}
+
+.par{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--raya)}
+.par>article{padding:14px 0}
+.par>article:first-child{padding-right:12px;border-right:1px solid var(--raya)}
+.par>article:last-child{padding-left:12px}
+.par .foto{aspect-ratio:3/2;margin-bottom:8px}
+.par h3{font-family:var(--titular);font-weight:700;font-size:18px;line-height:1.15;margin-bottom:6px}
+
+.fila{display:grid;grid-template-columns:1fr 92px;gap:12px;padding:13px 0;border-bottom:1px solid var(--raya);align-items:start}
+.fila.sinfoto{grid-template-columns:1fr}
+.fila h3{font-family:var(--titular);font-weight:700;font-size:19px;line-height:1.16;margin:3px 0 5px}
+.fila .foto{aspect-ratio:1;border-radius:0}
+.fila p{font-size:15px;color:var(--tinta-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+article[data-id]{cursor:pointer}
+
+/* barra de cobertura */
+.cob{display:flex;align-items:center;gap:8px;margin-top:7px}
+.cob .barra{display:flex;height:7px;flex:0 0 96px;border:1px solid var(--raya)}
+.cob .barra i{display:block;height:100%}
+.cob .i{background:repeating-linear-gradient(135deg,var(--tinta) 0 1.5px,transparent 1.5px 4px)}
+.cob .c{background:var(--papel-2)}
+.cob .d{background:var(--tinta)}
+.cob small{font-family:var(--palo);font-stretch:85%;font-size:11.5px;color:var(--tinta-3)}
+
+/* titulares de bloque */
+.rotulo{display:flex;align-items:baseline;gap:10px;margin:26px 0 4px;border-bottom:3px solid var(--raya);padding-bottom:4px}
+.rotulo h2{font-family:var(--palo);font-weight:900;font-stretch:122%;font-size:21px;letter-spacing:-.01em;line-height:1}
+.rotulo button{margin-left:auto;font-family:var(--palo);font-stretch:85%;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+
+/* telegrama de última hora */
+.telegrama{margin:18px 0 4px;border:1.5px dashed var(--tinta);padding:14px 14px 10px;background:var(--papel-2);position:relative;font-family:var(--tele)}
+.telegrama .sello{position:absolute;top:-13px;right:12px;transform:rotate(4deg);border:2px solid var(--sello);color:var(--sello);
+  font-family:var(--palo);font-weight:900;font-stretch:115%;font-size:13px;padding:2px 8px;background:var(--papel)}
+.telegrama h2{font-family:var(--tele);font-size:15px;font-weight:700;margin-bottom:8px}
+.telegrama li{list-style:none;font-size:14.5px;line-height:1.4;padding:8px 0;border-top:1px dotted var(--tinta-3)}
+.telegrama li time{display:block;font-size:12px;color:var(--sello);font-weight:700}
+
+/* recuadro de mercados */
+.mercados{margin:18px 0 6px;border:1.5px solid var(--tinta);padding:12px}
+.mercados h2{font-family:var(--titular);font-style:italic;font-weight:700;font-size:19px;margin-bottom:8px;text-align:center}
+.mercados .rej{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.mercados .rej>div{padding:8px 6px;border-top:1px solid var(--raya)}
+.mercados .rej>div:nth-child(odd){border-right:1px solid var(--raya)}
+.mercados b{font-family:var(--palo);font-stretch:85%;font-size:12px;font-weight:700;display:block}
+.mercados .v{font-family:var(--tele);font-size:16px}
+.mercados .sube{color:var(--verde)}.mercados .baja{color:var(--sello)}
+.mercados svg{width:100%;height:24px;margin-top:3px}
+.mercados .pie{font-family:var(--palo);font-stretch:85%;font-size:11px;color:var(--tinta-3);margin-top:6px;text-align:center}
+
+/* portada de sección: gran rótulo + pestañas verticales */
+.secc-titulo{font-family:var(--palo);font-weight:900;font-stretch:125%;font-size:clamp(40px,13vw,58px);line-height:.95;
+  text-align:center;letter-spacing:-.02em;padding:18px 0 10px;border-bottom:3px solid var(--raya);text-transform:uppercase}
+.pestana{position:fixed;top:50%;z-index:15;writing-mode:vertical-rl;font-family:var(--palo);font-stretch:85%;font-weight:700;
+  font-size:11px;letter-spacing:.06em;color:var(--tinta-3);padding:10px 2px;text-transform:uppercase}
+.pestana.izq{left:0;transform:translateY(-50%) rotate(180deg)}
+.pestana.der{right:0;transform:translateY(-50%)}
+.conpestanas main{padding:0 calc(var(--gutter) + 6px)}
+
+/* ---------- vista de noticia ---------- */
+.hoja{position:fixed;inset:0;z-index:40;background:var(--papel);overflow-y:auto;transform:translateX(100%);transition:transform .28s ease;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.hoja.abierta{transform:none}
+@media (prefers-reduced-motion:reduce){.hoja{transition:none}}
+.hoja-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;
+  background:var(--papel);border-bottom:1px solid var(--raya)}
+.hoja-bar .t{flex:1;font-family:var(--titular);font-weight:900;font-size:19px;text-align:center}
+.icono{width:40px;height:40px;display:grid;place-items:center}
+.icono svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.icono[aria-pressed="true"] svg{fill:currentColor}
+.nota{padding:16px var(--gutter)}
+.nota h1{font-family:var(--titular);font-weight:900;font-size:30px;line-height:1.1;margin:8px 0 10px;letter-spacing:-.01em}
+.firma{font-family:var(--palo);font-stretch:85%;font-size:12.5px;color:var(--tinta-2);border-top:1px solid var(--raya);border-bottom:1px solid var(--raya);padding:6px 0;margin:10px 0 14px}
+.nota .foto{aspect-ratio:3/2;margin-bottom:14px}
+.modo{display:flex;border:1.5px solid var(--tinta);margin:4px 0 16px}
+.modo button{flex:1;padding:8px;font-family:var(--palo);font-stretch:88%;font-weight:700;font-size:14px}
+.modo button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.ent-grande{font-size:19px;line-height:1.45;font-weight:600;margin-bottom:14px}
+.claves{list-style:none;margin:0 0 6px}
+.claves li{padding:9px 0 9px 18px;border-top:1px solid color-mix(in srgb,var(--raya) 30%,transparent);position:relative}
+.claves li::before{content:"";position:absolute;left:2px;top:19px;width:7px;height:7px;background:var(--tinta)}
+.cuerpo p{margin-bottom:14px;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.cuerpo p:first-child::first-letter{font-family:var(--titular);font-weight:900;float:left;font-size:64px;line-height:.82;padding:6px 8px 0 0}
+.aviso{font-size:14px;color:var(--tinta-3);font-style:italic;margin:6px 0 14px}
+.bloque{margin-top:26px}
+.bloque>h2{font-family:var(--palo);font-weight:900;font-stretch:120%;font-size:18px;border-bottom:3px solid var(--raya);padding-bottom:4px;margin-bottom:4px}
+.bloque>p.exp{font-size:14px;color:var(--tinta-2);font-style:italic;margin:6px 0 8px}
+.medio{display:block;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--raya) 35%,transparent);text-decoration:none}
+.medio .quien{font-family:var(--palo);font-stretch:85%;font-size:12px;font-weight:700;display:flex;gap:8px;align-items:center}
+.medio .t{font-family:var(--titular);font-size:17px;line-height:1.25;margin-top:3px}
+.etq{font-family:var(--palo);font-stretch:85%;font-size:11px;font-weight:600;border:1px solid var(--tinta-2);padding:0 5px;color:var(--tinta-2)}
+.etq.izq,.etq.cizq{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--tinta) 14%,transparent) 0 1px,transparent 1px 4px)}
+.etq.der,.etq.cder{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.opinion{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:6px}
+.opinion>div{padding:0 10px 0 0}
+.opinion>div+div{padding:0 0 0 10px;border-left:1px solid var(--raya)}
+.opinion h3{font-family:var(--titular);font-style:italic;font-size:17px;text-align:center;border-bottom:1px solid var(--raya);padding-bottom:4px;margin-bottom:6px}
+.columna{padding:6px 0 12px}
+.columna .autor{font-family:var(--palo);font-stretch:85%;font-size:12px;font-weight:700}
+.columna .tit{font-family:var(--titular);font-weight:700;font-size:16px;line-height:1.2;margin:2px 0 4px}
+.columna p{font-size:14px;line-height:1.45;color:var(--tinta-2)}
+.columna>p{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.columna .mas{font-family:var(--palo);font-stretch:85%;font-size:12.5px;text-decoration:underline;margin-top:4px}
+.columna .largo p{margin-top:8px;color:var(--tinta)}
+.sinlado{font-size:13.5px;color:var(--tinta-3);font-style:italic}
+
+/* ---------- leyes ---------- */
+.filtros{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.filtros button{border:1.5px solid var(--tinta);padding:5px 12px;font-family:var(--palo);font-stretch:88%;font-weight:700;font-size:13.5px}
+.filtros button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.ley{padding:14px 0;border-bottom:1px solid var(--raya);cursor:pointer}
+.ley h3{font-family:var(--titular);font-weight:700;font-size:17.5px;line-height:1.22;margin:4px 0 8px}
+.pasos{display:flex;gap:0;margin-top:6px}
+.pasos span{flex:1;font-family:var(--palo);font-stretch:80%;font-size:10.5px;text-align:center;padding-top:7px;border-top:4px solid color-mix(in srgb,var(--tinta) 18%,transparent);color:var(--tinta-3)}
+.pasos span.hecho{border-color:var(--tinta);color:var(--tinta);font-weight:700}
+.sigo{color:var(--tinta);font-family:var(--palo);font-stretch:85%;font-size:12px;font-weight:700;border:1px solid var(--tinta);padding:1px 7px}
+.sigo[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+
+/* ---------- ajustes ---------- */
+.ajuste{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--raya)}
+.ajuste b{font-family:var(--titular);font-size:17px}
+.ajuste small{display:block;color:var(--tinta-3);font-size:13.5px}
+.interruptor{width:46px;height:26px;border:1.5px solid var(--tinta);position:relative;flex:none}
+.interruptor::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;background:var(--tinta);transition:left .15s}
+.interruptor[aria-checked="true"]{background:var(--tinta)}
+.interruptor[aria-checked="true"]::after{left:23px;background:var(--papel)}
+.campo{width:100%;margin-top:8px;font:14px var(--tele);padding:8px;border:1.5px solid var(--tinta);background:var(--papel-2);color:var(--tinta)}
+
+/* ---------- barra inferior ---------- */
+.abajo{position:fixed;bottom:0;left:0;right:0;z-index:35;background:var(--papel);border-top:3px double var(--raya);
+  display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.abajo button{padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--palo);font-stretch:85%;font-size:11.5px;font-weight:600;color:var(--tinta-3)}
+.abajo button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+.abajo button[aria-current="true"]{color:var(--tinta)}
+.abajo button[aria-current="true"] svg{stroke-width:2.3}
+
+.estado{font-family:var(--palo);font-stretch:85%;font-size:12px;color:var(--tinta-3);text-align:center;padding:18px 0 6px}
+.tira-recarga{height:0;overflow:hidden;text-align:center;font-family:var(--tele);font-size:13px;transition:height .2s}
+.tira-recarga.on{height:30px;line-height:30px}
+</style>
+</head>
+<body>
+<div class="teletipo" aria-hidden="true"><div class="pista" id="teletipo"></div></div>
+<div class="tira-recarga" id="recarga">Actualizando la edición…</div>
+<div id="app"></div>
+
+<section class="hoja" id="hoja" aria-modal="true" role="dialog" aria-label="Noticia">
+  <div class="hoja-bar">
+    <button class="icono" id="cerrar" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="t">La Gaceta</div>
+    <button class="icono" id="guardar" aria-label="Guardar para leer luego" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+  </div>
+  <div id="hoja-cuerpo"></div>
+</section>
+
+<nav class="abajo" id="abajo" aria-label="Navegación principal">
+  <button data-vista="portada" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M7 8h10M7 12h4M7 16h4M13 12h4v4h-4z"/></svg>Edición</button>
+  <button data-vista="leyes"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M7 7l-3 7h6zM17 7l-3 7h6zM8 21h8"/></svg>Leyes</button>
+  <button data-vista="guardadas"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Guardadas</button>
+  <button data-vista="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ajustes</button>
+</nav>
+
+<script>
+"use strict";
+/* ======================= configuración ======================= */
+const URL_DATOS_POR_DEFECTO = "https://guille027.github.io/la-gaceta/noticias.json";
+const SECCIONES = [
+  ["portada","Portada"],["politica","Política"],["economia","Economía"],["bolsa","Bolsa EE. UU."],
+  ["internacional","Internacional"],["sociedad","Sociedad"],["sevilla","Sevilla y Andalucía"],
+  ["ciencia","Ciencia y tecnología"],["cultura","Cultura"],["cine","Cine"],["deportes","Deportes"]
+];
+const SESGO = {izq:"Izquierda",cizq:"Centroizquierda",centro:"Centro",cder:"Centroderecha",der:"Derecha",agencia:"Agencia",int:"Internacional",oficial:"Oficial"};
+const PASOS = ["Propuesta","En trámite","Aprobada","En vigor"];
+
+/* ======================= estado y almacenamiento ======================= */
+const nativo = window.GacetaNativo || null;
+const guarda = {
+  leer(k, d){ try{ const v = localStorage.getItem("gaceta:"+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  poner(k, v){ try{ localStorage.setItem("gaceta:"+k, JSON.stringify(v)); }catch(e){} }
+};
+const ajustes = Object.assign({tema:"auto", fotos:"bn", rapido:true, avisos:true, ocultas:[], url:URL_DATOS_POR_DEFECTO}, guarda.leer("ajustes", {}));
+let guardadas = guarda.leer("guardadas", {});      // id -> noticia completa (para leer sin conexión)
+let siguiendo = guarda.leer("siguiendo", {});      // id ley -> estado visto
+let E = null, POR_ID = {};
+let vista = "portada", seccion = "portada", filtroLey = "Todas";
+
+function aplicarTema(){
+  const noche = ajustes.tema === "noche" || (ajustes.tema === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.tema = noche ? "noche" : "dia";
+  document.documentElement.dataset.fotos = ajustes.fotos === "color" ? "color" : "bn";
+  document.querySelector('meta[name="theme-color"]').content = noche ? "#1C1A16" : "#EBE3D2";
+}
+function guardarAjustes(){ guarda.poner("ajustes", ajustes); if(nativo && nativo.ajustes) nativo.ajustes(JSON.stringify({avisos:ajustes.avisos, url:ajustes.url, siguiendo:Object.keys(siguiendo)})); }
+
+/* ======================= utilidades ======================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+function hace(iso){
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "ahora";
+  if (m < 60) return `hace ${m} min`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `hace ${h} h`;
+  const d = Math.round(h / 24);
+  return d === 1 ? "ayer" : `hace ${d} días`;
+}
+function lectura(n){ const s = n.seg_rapido || n.min_rapido * 60; return s < 60 ? `${s} s` : `${Math.round(s/60)} min`; }
+function hora(iso){ return new Date(iso).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"}); }
+function fechaCorta(iso){ return new Date(iso).toLocaleDateString("es-ES",{day:"numeric",month:"short",timeZone:"Europe/Madrid"}); }
+const nombreSec = id => (SECCIONES.find(s => s[0] === id) || [id, id])[1];
+
+function foto(n, extra=""){
+  if (!n.imagen) return "";
+  return `<img class="foto" ${extra} loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(n.imagen)}" onerror="this.remove()">`;
+}
+function cobertura(n){
+  const c = n.cobertura || {izq:0,centro:0,der:0}, t = (c.izq + c.centro + c.der) || 1;
+  return `<div class="cob" aria-label="Cobertura: ${c.izq} de izquierda, ${c.centro} de centro, ${c.der} de derecha">
+    <span class="barra"><i class="i" style="width:${c.izq/t*100}%"></i><i class="c" style="width:${c.centro/t*100}%"></i><i class="d" style="width:${c.der/t*100}%"></i></span>
+    <small>Izq. ${c.izq} · Centro ${c.centro} · Der. ${c.der}</small></div>`;
+}
+function meta(n, conSeccion=true){
+  return `<div class="meta">${n.urgente?'<span class="urgente-tag">Última hora</span>':""}${conSeccion?`<span class="seccion-tag">${esc(nombreSec(n.seccion))}</span>`:""}<span>${hace(n.fecha)}</span><span>${n.n_medios} ${n.n_medios===1?"medio":"medios"}</span><span>${ajustes.rapido ? lectura(n) : n.min_total + " min"}</span></div>`;
+}
+
+/* ======================= carga de datos ======================= */
+async function cargar(forzar=false){
+  let datos = null;
+  if (!forzar && nativo && nativo.cache){
+    try{ const c = nativo.cache(); if (c) datos = JSON.parse(c); }catch(e){}
+    if (datos) pintarTodo(datos);
+  }
+  $("#recarga").classList.add("on");
+  try{
+    const urls = [ajustes.url + "?t=" + Date.now()];
+    if (location.protocol.startsWith("http") && !nativo) urls.push("noticias.json");
+    for (const u of urls){
+      try{
+        const r = await fetch(u, {cache:"no-store"});
+        if (r.ok){ datos = await r.json(); if (nativo && nativo.guardarCache) nativo.guardarCache(JSON.stringify(datos)); break; }
+      }catch(e){}
+    }
+  } finally { $("#recarga").classList.remove("on"); }
+  if (datos) pintarTodo(datos);
+  else if (!E) $("#app").innerHTML = `<p class="vacio">No se ha podido descargar la edición.<br>Comprueba la conexión y la dirección de datos en Ajustes.</p>`;
+}
+function pintarTodo(d){
+  E = d; POR_ID = {};
+  for (const n of d.noticias) POR_ID[n.id] = n;
+  teletipo(); render();
+  revisarLeyesSeguidas();
+}
+
+/* ======================= teletipo ======================= */
+function teletipo(){
+  const partes = [];
+  for (const u of (E.ultima_hora || [])) partes.push(`<span class="urg">ÚLTIMA HORA ${hora(u.hora)} · ${esc(u.titulo)}</span>`);
+  for (const m of (E.mercados || [])) partes.push(`<span>${esc(m.nombre)} ${m.valor.toLocaleString("es-ES")} <b class="${m.cambio>=0?"sube":"baja"}">${m.cambio>=0?"▲":"▼"} ${Math.abs(m.cambio).toLocaleString("es-ES")} %</b></span>`);
+  const top = (E.portada || []).slice(0,4).map(id => POR_ID[id]).filter(Boolean);
+  for (const n of top) partes.push(`<span>${esc(n.titulo)}</span>`);
+  $("#teletipo").innerHTML = partes.join("") || "<span>La Gaceta · edición del día</span>";
+}
+
+/* ======================= vistas ======================= */
+function render(){
+  document.querySelectorAll("#abajo button").forEach(b => b.setAttribute("aria-current", b.dataset.vista === vista));
+  document.body.classList.toggle("conpestanas", vista === "portada" && seccion !== "portada");
+  document.querySelectorAll(".pestana").forEach(p => p.remove());
+  const app = $("#app");
+  if (vista === "portada") app.innerHTML = cabecera() + indice() + `<main>${seccion === "portada" ? portada() : paginaSeccion(seccion)}</main>`;
+  if (vista === "leyes") app.innerHTML = cabecera(true) + `<main>${leyes()}</main>`;
+  if (vista === "guardadas") app.innerHTML = cabecera(true) + `<main>${pagGuardadas()}</main>`;
+  if (vista === "ajustes") app.innerHTML = cabecera(true) + `<main>${pagAjustes()}</main>`;
+  if (vista === "portada" && seccion !== "portada") pestanas();
+  const act = document.querySelector('.indice [aria-current="true"]');
+  if (act) act.scrollIntoView({inline:"center", block:"nearest"});
+}
+function cabecera(pequena=false){
+  if (!E) return "";
+  const gen = new Date(E.generado);
+  return `<header class="cabecera">
+    <div class="lineaed"><span>Nº ${E.numero}</span><span>${esc(E.fecha_texto)}</span><span>Sevilla</span></div>
+    ${pequena ? `<h1 style="font-size:40px">La Gaceta</h1>` : `<h1>La Gaceta</h1><div class="lema">Los hechos, y lo que opina cada lado</div>`}
+    <div class="doble"></div>
+    <div class="meta" style="justify-content:center;margin-top:6px">Edición de las ${hora(gen)} · ${E.noticias.length} noticias de ${Object.keys(E.medios||{}).length} medios</div>
+  </header>`;
+}
+function seccionesVisibles(){ return SECCIONES.filter(([id]) => id === "portada" || !ajustes.ocultas.includes(id)); }
+function indice(){
+  return `<nav class="indice" aria-label="Secciones">${seccionesVisibles().map(([id,nom]) =>
+    `<button data-seccion="${id}" aria-current="${id===seccion}">${nom}</button>`).join("")}</nav>`;
+}
+function pestanas(){
+  const vis = seccionesVisibles(), i = vis.findIndex(s => s[0] === seccion);
+  const prev = vis[i-1], next = vis[i+1];
+  if (prev) document.body.insertAdjacentHTML("beforeend", `<button class="pestana izq" data-seccion="${prev[0]}">${prev[1]}</button>`);
+  if (next) document.body.insertAdjacentHTML("beforeend", `<button class="pestana der" data-seccion="${next[0]}">${next[1]}</button>`);
+}
+
+function piezaAbre(n){
+  return `<article class="abre" data-id="${n.id}">${foto(n)}<h2>${esc(n.titulo)}</h2><p class="ent">${esc(n.entradilla)}</p>${meta(n)}${cobertura(n)}</article>`;
+}
+function piezaPar(a, b){
+  const una = n => `<article data-id="${n.id}">${foto(n)}<h3>${esc(n.titulo)}</h3>${meta(n,false)}</article>`;
+  return `<div class="par">${una(a)}${b?una(b):"<div></div>"}</div>`;
+}
+function piezaFila(n, conSeccion=true){
+  return `<article class="fila ${n.imagen?"":"sinfoto"}" data-id="${n.id}"><div>${meta(n,conSeccion)}<h3>${esc(n.titulo)}</h3><p>${esc(n.entradilla)}</p>${n.n_medios>1?cobertura(n):""}</div>${n.imagen?foto(n):""}</article>`;
+}
+function telegrama(){
+  const u = E.ultima_hora || [];
+  if (!u.length) return "";
+  return `<aside class="telegrama"><span class="sello">URGENTE</span><h2>TELEGRAMA · ÚLTIMA HORA</h2><ul>${u.slice(0,4).map(x =>
+    `<li data-id="${x.id}" style="cursor:pointer"><time>${hora(x.hora)} · ${x.n_medios} medios</time>${esc(x.titulo).toUpperCase()} STOP</li>`).join("")}</ul></aside>`;
+}
+function chispa(serie){
+  if (!serie || serie.length < 2) return "";
+  const mn = Math.min(...serie), mx = Math.max(...serie), w = 100, h = 24;
+  const pts = serie.map((v,i) => `${(i/(serie.length-1)*w).toFixed(1)},${(h - (v-mn)/((mx-mn)||1)*(h-4) - 2).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function mercados(){
+  const m = E.mercados || [];
+  if (!m.length) return "";
+  return `<aside class="mercados"><h2>Las bolsas al cierre</h2><div class="rej">${m.map(x => `<div>
+    <b>${esc(x.nombre)}</b><span class="v">${x.valor.toLocaleString("es-ES",{maximumFractionDigits:0})}</span>
+    <span class="${x.cambio>=0?"sube":"baja"}" style="font-family:var(--tele);font-size:13px"> ${x.cambio>=0?"+":"−"}${Math.abs(x.cambio).toLocaleString("es-ES")} %</span>
+    <div class="${x.cambio>=0?"sube":"baja"}">${chispa(x.serie)}</div></div>`).join("")}</div>
+    <div class="pie">Cierre del ${fechaCorta(m[0].fecha)} · últimos 5 días</div></aside>`;
+}
+function bloqueSeccion(id, cuantas=3){
+  const ids = (E.secciones[id] || []).filter(i => !(E.portada||[]).includes(i)).slice(0, cuantas);
+  if (!ids.length || ajustes.ocultas.includes(id)) return "";
+  return `<div class="rotulo"><h2>${nombreSec(id)}</h2><button data-seccion="${id}">Ver sección</button></div>` +
+    ids.map(i => piezaFila(POR_ID[i], false)).join("");
+}
+function portada(){
+  if (!E) return "";
+  const ns = (E.portada || []).map(id => POR_ID[id]).filter(Boolean).filter(n => !ajustes.ocultas.includes(n.seccion));
+  if (!ns.length) return `<p class="vacio">La edición de hoy todavía no tiene noticias.</p>`;
+  let h = piezaAbre(ns[0]) + telegrama();
+  h += piezaPar(ns[1], ns[2]);
+  h += ns.slice(3, 7).map(n => piezaFila(n)).join("");
+  h += mercados();
+  h += ns.slice(7).map(n => piezaFila(n)).join("");
+  h += bloqueSeccion("bolsa") + bloqueSeccion("sevilla") + bloqueSeccion("cine") + leyesResumen() + bloqueSeccion("internacional");
+  h += `<p class="estado">Fin de la edición · desliza hacia abajo para actualizar</p>`;
+  return h;
+}
+function paginaSeccion(id){
+  const ids = E.secciones[id] || [];
+  let h = `<h2 class="secc-titulo">${nombreSec(id)}</h2>`;
+  if (id === "bolsa") h += mercados();
+  if (!ids.length) return h + `<p class="vacio">Hoy no hay noticias en esta sección.</p>`;
+  const ns = ids.map(i => POR_ID[i]).filter(Boolean);
+  h += piezaAbre(ns[0]);
+  if (ns.length > 2) h += piezaPar(ns[1], ns[2]);
+  h += ns.slice(ns.length > 2 ? 3 : 1).map(n => piezaFila(n, false)).join("");
+  return h + `<p class="estado">Desliza a los lados para cambiar de sección</p>`;
+}
+
+/* ---------- vista de noticia ---------- */
+let abierta = null;
+function abrir(id){
+  const n = POR_ID[id] || guardadas[id];
+  if (!n) return;
+  abierta = n;
+  history.pushState({hoja:id}, "");
+  pintarNoticia(ajustes.rapido);
+  $("#hoja").classList.add("abierta");
+  $("#hoja").scrollTop = 0;
+  $("#guardar").setAttribute("aria-pressed", !!guardadas[n.id]);
+}
+function cerrarHoja(){ $("#hoja").classList.remove("abierta"); abierta = null; }
+function pintarNoticia(rapido){
+  const n = abierta, tf = n.texto_fuente;
+  const tieneTexto = (n.texto || []).length > 0;
+  let cuerpo;
+  if (rapido || !tieneTexto){
+    cuerpo = `<p class="ent-grande">${esc(n.entradilla)}</p>` +
+      (n.claves && n.claves.length ? `<ul class="claves">${n.claves.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : "") +
+      (!tieneTexto ? `<p class="aviso">De esta noticia solo hay resumen: los medios que la publican no dejan leer el texto completo fuera de su web.</p>` : "");
+  } else {
+    cuerpo = `<p class="ent-grande">${esc(n.entradilla)}</p><div class="cuerpo">${n.texto.map(p => `<p>${esc(p)}</p>`).join("")}</div>` +
+      `<p class="aviso">Texto completo tomado de ${esc(tf.nombre)} (${SESGO[tf.sesgo].toLowerCase()}).</p>`;
+  }
+  const medios = (n.medios || []).map(m => `<a class="medio" href="${esc(m.url)}" data-externo>
+      <div class="quien">${esc(m.nombre)} <span class="etq ${m.sesgo}">${SESGO[m.sesgo]}</span><span style="margin-left:auto;font-weight:400;color:var(--tinta-3)">${hora(m.fecha)}</span></div>
+      <div class="t">${esc(m.titulo)}</div></a>`).join("");
+  const op = n.opinion ? `<section class="bloque"><h2>Opinión</h2><p class="exp">Columnas de medios de cada lado sobre este tema. Son opiniones, no hechos.</p>
+      <div class="opinion">${["izquierda","derecha"].map(l => `<div><h3>${l === "izquierda" ? "Desde la izquierda" : "Desde la derecha"}</h3>${
+        (n.opinion[l] || []).length ? n.opinion[l].map((o,k) => columna(o, l+k)).join("") : `<p class="sinlado">Hoy ningún columnista de este lado ha escrito sobre el tema.</p>`}</div>`).join("")}</div></section>` : "";
+  $("#hoja-cuerpo").innerHTML = `<div class="nota">
+    ${meta(n)}
+    <h1>${esc(n.titulo)}</h1>
+    <div class="firma">Redacción a partir de ${n.n_medios} ${n.n_medios===1?"medio":"medios"} · ${fechaCorta(n.fecha)}, ${hora(n.fecha)}</div>
+    ${foto(n)}
+    ${tieneTexto ? `<div class="modo" role="group" aria-label="Modo de lectura">
+      <button data-modo="rapido" aria-pressed="${rapido}">Rápido · ${lectura(n)}</button>
+      <button data-modo="completo" aria-pressed="${!rapido}">Completa · ${n.min_total} min</button></div>` : ""}
+    ${cuerpo}
+    ${n.n_medios > 1 ? `<section class="bloque"><h2>Cómo lo cuenta cada medio</h2>${cobertura(n)}${medios}</section>` : `<section class="bloque"><h2>Fuente</h2>${medios}</section>`}
+    ${op}
+  </div>`;
+}
+function columna(o, k){
+  const largo = (o.texto || []).length > 0;
+  return `<div class="columna"><div class="autor">${esc(o.autor || o.nombre)}${o.autor?` · ${esc(o.nombre)}`:""}</div>
+    <div class="tit">${esc(o.titulo)}</div><p>${esc(o.resumen)}</p>
+    ${largo ? `<button class="mas" data-col="${k}">Leer la columna</button><div class="largo" id="col-${k}" hidden>${o.texto.map(p=>`<p>${esc(p)}</p>`).join("")}</div>`
+            : `<a class="mas" href="${esc(o.url)}" data-externo>Leer en ${esc(o.nombre)}</a>`}</div>`;
+}
+
+/* ---------- leyes ---------- */
+function pasoDe(estado){ return estado === "Publicada" ? 3 : Math.max(0, PASOS.indexOf(estado)); }
+function piezaLey(l){
+  const p = pasoDe(l.estado), seg = !!siguiendo[l.id];
+  return `<article class="ley" data-ley="${l.id}">
+    <div class="meta"><span class="seccion-tag">${esc(l.ambito)}</span><span>${l.fuente === "Prensa" ? "Según la prensa" : esc(l.fuente)}</span><span>${fechaCorta(l.fecha)}</span>
+      <button class="sigo" data-seguir="${l.id}" aria-pressed="${seg}" style="margin-left:auto">${seg ? "Siguiendo" : "Seguir"}</button></div>
+    <h3>${esc(l.titulo)}</h3>
+    <div class="pasos" aria-label="Estado: ${esc(l.estado)}">${PASOS.map((s,i) => `<span class="${i<=p?"hecho":""}">${s}</span>`).join("")}</div>
+  </article>`;
+}
+function leyesResumen(){
+  const ls = (E.leyes || []).filter(l => l.rango !== "norma").slice(0,3);
+  if (!ls.length) return "";
+  return `<div class="rotulo"><h2>Leyes</h2><button data-ir="leyes">Ver todas</button></div>` + ls.map(piezaLey).join("");
+}
+function leyes(){
+  const todas = E ? E.leyes || [] : [];
+  const amb = ["Todas","España","Andalucía","Sevilla","Siguiendo"];
+  const f = todas.filter(l => filtroLey === "Todas" || (filtroLey === "Siguiendo" ? siguiendo[l.id] : l.ambito === filtroLey));
+  const principales = f.filter(l => l.rango !== "norma"), normas = f.filter(l => l.rango === "norma");
+  let h = `<h2 class="secc-titulo" style="font-size:44px">Leyes</h2>
+    <p class="aviso" style="margin-top:10px">Lo que se propone, se tramita, se aprueba y entra en vigor. Lo oficial sale del BOE y el BOJA; lo que aún está en el aire, de la prensa.</p>
+    <div class="filtros">${amb.map(a => `<button data-filtro="${a}" aria-pressed="${a===filtroLey}">${a}</button>`).join("")}</div>`;
+  h += principales.length ? principales.map(piezaLey).join("") : `<p class="vacio">No hay leyes ${filtroLey === "Siguiendo" ? "que sigas" : "en este ámbito"} esta semana.</p>`;
+  if (normas.length) h += `<div class="rotulo"><h2>Otras normas del BOE</h2></div>` + normas.map(piezaLey).join("");
+  return h;
+}
+function abrirLey(id){
+  const l = (E.leyes || []).find(x => x.id === id);
+  if (!l) return;
+  if (l.noticia && POR_ID[l.noticia]) return abrir(l.noticia);
+  abierta = null;
+  history.pushState({hoja:id}, "");
+  $("#guardar").style.visibility = "hidden";
+  const p = pasoDe(l.estado);
+  $("#hoja-cuerpo").innerHTML = `<div class="nota">
+    <div class="meta"><span class="seccion-tag">${esc(l.ambito)}</span><span>${esc(l.fuente)}</span><span>${esc(l.tema || "")}</span></div>
+    <h1 style="font-size:24px">${esc(l.titulo)}</h1>
+    <div class="pasos">${PASOS.map((s,i) => `<span class="${i<=p?"hecho":""}">${s}</span>`).join("")}</div>
+    <div class="firma" style="margin-top:14px">${l.vigencia ? `En vigor desde el ${fechaCorta(l.vigencia)}` : esc(l.estado)} · publicada el ${fechaCorta(l.fecha)}</div>
+    ${(l.texto||[]).length ? `<div class="bloque" style="margin-top:6px"><h2>Qué dice la norma</h2><p class="exp">Exposición de motivos, tal como aparece en el boletín oficial.</p><div class="cuerpo">${l.texto.map(t=>`<p>${esc(t)}</p>`).join("")}</div></div>` : `<p class="aviso">El boletín no trae exposición de motivos para esta norma.</p>`}
+    ${l.url ? `<a class="medio" href="${esc(l.url)}" data-externo><div class="quien">Texto oficial</div><div class="t">Abrir en ${esc(l.fuente)}</div></a>` : ""}
+  </div>`;
+  $("#hoja").classList.add("abierta"); $("#hoja").scrollTop = 0;
+}
+function revisarLeyesSeguidas(){
+  // marca el último estado visto de cada ley seguida (el aviso lo manda la app nativa)
+  let cambio = false;
+  for (const l of (E.leyes || [])) if (siguiendo[l.id] && siguiendo[l.id] !== l.estado){ siguiendo[l.id] = l.estado; cambio = true; }
+  if (cambio) guarda.poner("siguiendo", siguiendo);
+}
+
+/* ---------- guardadas y ajustes ---------- */
+function pagGuardadas(){
+  const ns = Object.values(guardadas).sort((a,b) => (b._guardada||"").localeCompare(a._guardada||""));
+  return `<h2 class="secc-titulo" style="font-size:40px">Guardadas</h2>` +
+    (ns.length ? ns.map(n => piezaFila(n)).join("") : `<p class="vacio">Pulsa el marcapáginas de una noticia para guardarla aquí. Se puede leer sin conexión.</p>`);
+}
+function interruptor(clave, on){ return `<button class="interruptor" role="switch" aria-checked="${on}" data-ajuste="${clave}" aria-label="${clave}"></button>`; }
+function pagAjustes(){
+  return `<h2 class="secc-titulo" style="font-size:40px">Ajustes</h2>
+  <div class="ajuste"><div><b>Abrir en modo rápido</b><small>Entradilla y tres frases clave. Siempre puedes pasar a la noticia completa.</small></div>${interruptor("rapido", ajustes.rapido)}</div>
+  <div class="ajuste"><div><b>Avisos de última hora</b><small>La app mira cada 30 minutos si ha saltado algo gordo, y si cambia una ley que sigues.</small></div>${interruptor("avisos", ajustes.avisos)}</div>
+  <div class="ajuste"><div><b>Fotos en color</b><small>Por defecto se imprimen en blanco y negro.</small></div>${interruptor("fotos", ajustes.fotos === "color")}</div>
+  <div class="ajuste"><div><b>Tema</b><small>${ajustes.tema === "auto" ? "Igual que el móvil" : ajustes.tema === "noche" ? "Edición nocturna" : "Papel de día"}</small></div>
+    <button class="sigo" data-tema style="padding:5px 10px">Cambiar</button></div>
+  <div class="rotulo"><h2>Secciones</h2></div>
+  ${SECCIONES.filter(s => s[0] !== "portada").map(([id,nom]) => `<div class="ajuste"><div><b>${nom}</b></div>${interruptor("sec:"+id, !ajustes.ocultas.includes(id))}</div>`).join("")}
+  <div class="rotulo"><h2>Dirección de datos</h2></div>
+  <p class="aviso">De aquí descarga la app cada edición. Solo cámbiala si mueves el proyecto de sitio.</p>
+  <input class="campo" id="url" value="${esc(ajustes.url)}" spellcheck="false" autocapitalize="off">
+  <p class="estado">Medios leídos: ${E ? Object.values(E.medios).map(m => m.nombre).join(", ") : ""}</p>`;
+}
+
+/* ======================= eventos ======================= */
+document.addEventListener("click", e => {
+  const t = e.target;
+  const ext = t.closest("[data-externo]");
+  if (ext){ e.preventDefault(); if (nativo && nativo.abrirEnlace) nativo.abrirEnlace(ext.href); else window.open(ext.href, "_blank"); return; }
+  const seg = t.closest("[data-seguir]");
+  if (seg){
+    e.stopPropagation();
+    const id = seg.dataset.seguir, l = E.leyes.find(x => x.id === id);
+    if (siguiendo[id]) delete siguiendo[id]; else siguiendo[id] = l ? l.estado : "?";
+    guarda.poner("siguiendo", siguiendo); guardarAjustes(); render(); return;
+  }
+  const col = t.closest("[data-col]");
+  if (col){ const d = $("#col-" + col.dataset.col); d.hidden = !d.hidden; col.textContent = d.hidden ? "Leer la columna" : "Cerrar la columna"; return; }
+  const modo = t.closest("[data-modo]");
+  if (modo){ pintarNoticia(modo.dataset.modo === "rapido"); return; }
+  const s = t.closest("[data-seccion]");
+  if (s){ vista = "portada"; seccion = s.dataset.seccion; render(); scrollTo(0,0); return; }
+  const ir = t.closest("[data-ir]");
+  if (ir){ vista = ir.dataset.ir; render(); scrollTo(0,0); return; }
+  const v = t.closest("[data-vista]");
+  if (v){ if (vista === v.dataset.vista && vista === "portada") seccion = "portada"; vista = v.dataset.vista; render(); scrollTo(0,0); return; }
+  const f = t.closest("[data-filtro]");
+  if (f){ filtroLey = f.dataset.filtro; render(); return; }
+  const ley = t.closest("[data-ley]");
+  if (ley){ abrirLey(ley.dataset.ley); return; }
+  const art = t.closest("[data-id]");
+  if (art){ abrir(art.dataset.id); return; }
+  const aj = t.closest("[data-ajuste]");
+  if (aj){
+    const k = aj.dataset.ajuste;
+    if (k.startsWith("sec:")){ const id = k.slice(4); ajustes.ocultas = ajustes.ocultas.includes(id) ? ajustes.ocultas.filter(x => x!==id) : [...ajustes.ocultas, id]; }
+    else if (k === "fotos") ajustes.fotos = ajustes.fotos === "color" ? "bn" : "color";
+    else ajustes[k] = !ajustes[k];
+    guardarAjustes(); aplicarTema(); render(); return;
+  }
+  if (t.closest("[data-tema]")){ ajustes.tema = {auto:"dia", dia:"noche", noche:"auto"}[ajustes.tema]; guardarAjustes(); aplicarTema(); render(); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "url"){ ajustes.url = e.target.value.trim() || URL_DATOS_POR_DEFECTO; guardarAjustes(); cargar(true); }
+});
+$("#cerrar").onclick = () => history.back();
+window.addEventListener("popstate", () => { cerrarHoja(); $("#guardar").style.visibility = ""; });
+$("#guardar").onclick = () => {
+  if (!abierta) return;
+  if (guardadas[abierta.id]) delete guardadas[abierta.id];
+  else guardadas[abierta.id] = Object.assign({}, abierta, {_guardada:new Date().toISOString()});
+  guarda.poner("guardadas", guardadas);
+  $("#guardar").setAttribute("aria-pressed", !!guardadas[abierta.id]);
+  if (vista === "guardadas") render();
+};
+window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (POR_ID[id]) abrir(id); });
+
+/* deslizar entre secciones y tirar para actualizar */
+let x0 = null, y0 = null, enTop = false;
+addEventListener("touchstart", e => { if ($("#hoja").classList.contains("abierta")) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; enTop = scrollY <= 0; }, {passive:true});
+addEventListener("touchend", e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+  x0 = null;
+  if (enTop && dy > 110 && Math.abs(dx) < 60){ cargar(true); return; }
+  if (vista !== "portada" || Math.abs(dx) < 80 || Math.abs(dy) > 50) return;
+  if (e.target.closest(".indice")) return;
+  const vis = seccionesVisibles(), i = vis.findIndex(s => s[0] === seccion);
+  const j = dx < 0 ? i + 1 : i - 1;
+  if (vis[j]){ seccion = vis[j][0]; render(); scrollTo(0,0); }
+}, {passive:true});
+
+/* la app nativa llama a esto al abrir desde una notificación */
+window.abrirNoticia = id => { if (POR_ID[id]) abrir(id); else setTimeout(() => POR_ID[id] && abrir(id), 1500); };
+window.recargar = () => cargar(true);
+
+aplicarTema();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", aplicarTema);
+guardarAjustes();
+cargar();
+</script>
+</body>
+</html>
