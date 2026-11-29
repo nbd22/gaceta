@@ -1,6 +1,6 @@
 name: Edición de La Gaceta
 
-# Cada 30 minutos: recoge las noticias, detecta la última hora y publica noticias.json.
+# Cada 30 minutos: recoge las noticias, detecta la última hora y publica noticias.json
 # en GitHub Pages (rama gh-pages). Corre en los servidores de GitHub, no en tu ordenador.
 # Para pararlo: pestaña Actions → "Edición de La Gaceta" → ⋯ → Disable workflow.
 on:
@@ -58,3 +58,21 @@ jobs:
           user_name: "gaceta-bot"
           user_email: "gaceta-bot@users.noreply.github.com"
           commit_message: "Edición"
+
+  # GitHub no está lanzando la programación de arriba en este repo, así que cada edición
+  # deja programada la siguiente: espera ~26 minutos y vuelve a lanzar este mismo flujo.
+  # Si la cadena se corta, se relanza a mano: Actions → "Edición de La Gaceta" → Run workflow.
+  siguiente:
+    needs: publicar
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      actions: write
+    steps:
+      - name: Esperar a la próxima edición
+        run: sleep 1560
+      - name: Lanzar la siguiente edición
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run edicion.yml --repo "${{ github.repository }}" --ref main
