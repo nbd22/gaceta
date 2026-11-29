@@ -1,0 +1,17 @@
+{
+  "name": "La Gaceta",
+  "short_name": "La Gaceta",
+  "description": "Las noticias del día: los hechos, cómo lo cuenta cada medio y lo que opina cada lado.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EBE3D2",
+  "theme_color": "#1D1A16",
+  "icons": [
+    {"src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "iconos/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

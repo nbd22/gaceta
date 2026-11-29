@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["generador/**", ".github/workflows/**"]
+    paths: ["generador/**", "web/**", ".github/workflows/**"]
 
 permissions:
   contents: write
@@ -44,6 +44,8 @@ jobs:
         run: |
           rm -rf public/.git
           python generador/generar.py --salida public
+          # La app web (PWA) se publica junto a las noticias
+          rsync -a --exclude noticias.json web/ public/
           touch public/.nojekyll
 
       - name: Publicar en GitHub Pages

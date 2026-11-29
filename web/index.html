@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EBE3D2">
+<meta name="theme-color" content="#1D1A16">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="La Gaceta">
 <title>La Gaceta</title>
 <style>
 @font-face{font-family:"Playfair";src:url(fonts/playfair-display-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -58,7 +65,7 @@ img{display:block;max-width:100%}
 .foto{width:100%;object-fit:cover;filter:var(--foto-filtro);background:var(--papel-2);border:1px solid var(--raya)}
 
 /* ---------- teletipo superior ---------- */
-.teletipo{position:sticky;top:0;z-index:30;background:var(--tinta);color:var(--papel);font-family:var(--tele);
+.teletipo{position:sticky;top:0;margin-top:0;z-index:30;background:var(--tinta);color:var(--papel);font-family:var(--tele);
   font-size:14px;line-height:34px;height:34px;overflow:hidden;white-space:nowrap}
 .teletipo .pista{display:inline-block;padding-left:100%;animation:corre var(--dur,90s) linear infinite}
 .teletipo span{margin-right:28px}
@@ -267,7 +274,9 @@ article[data-id]{cursor:pointer}
 <script>
 "use strict";
 /* ======================= configuración ======================= */
-const URL_DATOS_POR_DEFECTO = "https://nbd22.github.io/gaceta/noticias.json";
+// En la app de Android se pide a GitHub; como web (PWA) se lee del mismo sitio donde está la página
+const URL_DATOS_POR_DEFECTO = (window.GacetaNativo || !location.protocol.startsWith("http"))
+  ? "https://nbd22.github.io/gaceta/noticias.json" : new URL("noticias.json", location.href).href;
 const SECCIONES = [
   ["portada","Portada"],["politica","Política"],["economia","Economía"],["sociedad","Sociedad"],
   ["ciencia","Ciencia y tecnología"],["cultura","Cultura"],["deportes","Deportes"]
@@ -296,7 +305,7 @@ function aplicarTema(){
   const noche = ajustes.tema === "noche" || (ajustes.tema === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.tema = noche ? "noche" : "dia";
   document.documentElement.dataset.fotos = ajustes.fotos === "color" ? "color" : "bn";
-  document.querySelector('meta[name="theme-color"]').content = noche ? "#1C1A16" : "#EBE3D2";
+  document.querySelector('meta[name="theme-color"]').content = "#1D1A16";
 }
 function guardarAjustes(){ guarda.poner("ajustes", ajustes); if(nativo && nativo.ajustes) nativo.ajustes(JSON.stringify({avisos:ajustes.avisos, url:ajustes.url, siguiendo:Object.keys(siguiendo)})); }
 
@@ -691,6 +700,7 @@ addEventListener("touchend", e => {
 window.abrirNoticia = id => { if (POR_ID[id]) abrir(id); else setTimeout(() => POR_ID[id] && abrir(id), 1500); };
 window.recargar = () => cargar(true);
 
+if ("serviceWorker" in navigator && location.protocol === "https:" && !nativo) navigator.serviceWorker.register("sw.js").catch(() => {});
 aplicarTema();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", aplicarTema);
 guardarAjustes();
